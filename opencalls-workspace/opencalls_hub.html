@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Опен-коллы, чек-лист недостающего и Морская серия</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF8F5;
+    --surface: #FFFFFF;
+    --surface-soft: #F3EFE9;
+    --border: #E6E0D6;
+    --text: #1A1918;
+    --muted: #6B665E;
+    --accent: #C84B31;
+    --accent-soft: #FCECE8;
+    --green: #1E7A58;
+    --green-soft: #E6F4EE;
+    --purple: #5B4B8A;
+    --purple-soft: #EFEBF8;
+    --sea: #166088;
+    --sea-soft: #E6F2F8;
+    --amber: #B26A00;
+    --amber-soft: #FEF4E2;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(26, 25, 24, 0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 18px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .brand h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(26px, 3.5vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 5px;
+  }
+
+  .brand p { color: var(--muted); font-size: 14px; }
+
+  .stats-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-pill.hot { background: var(--accent-soft); border-color: #F5C7BC; color: var(--accent); }
+  .stat-pill.sea { background: var(--sea-soft); border-color: #BDD8E8; color: var(--sea); }
+
+  /* Inventory panel */
+  .inventory-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .inventory-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .inventory-head h2 {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .inventory-head span { font-size: 12.5px; color: var(--muted); }
+  .inv-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .inv-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+  }
+  .inv-pill input { accent-color: var(--green); cursor: pointer; }
+  .inv-pill.checked {
+    background: var(--green-soft);
+    border-color: #B4DEC9;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  /* Tabs */
+  .tabs-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab-btn:hover { border-color: #C7BFAF; color: var(--text); }
+  .tab-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .tab-btn.sea-tab.active { background: var(--sea); border-color: var(--sea); }
+  .tab-count {
+    font-size: 11.5px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(128,128,128,0.16);
+  }
+  .tab-btn.active .tab-count { background: rgba(255,255,255,0.22); }
+
+  .view-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .view-btn {
+    border: none;
+    background: transparent;
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .view-btn.active { background: var(--surface-soft); color: var(--text); }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-bottom: 20px;
+    background: var(--surface);
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+  .search-wrap { position: relative; }
+  .search-input {
+    width: 100%;
+    padding: 10px 14px 10px 38px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--text); background: #fff; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .chips { display: flex; gap: 7px; flex-wrap: wrap; }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip:hover { border-color: #BEB5A5; color: var(--text); }
+  .chip.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+  /* Sea Series banner */
+  .sea-banner {
+    background: linear-gradient(135deg, #E8F4FA 0%, #F4F9FC 100%);
+    border: 1px solid #C2DCEB;
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .sea-banner h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 22px;
+    color: #0F4766;
+    margin-bottom: 6px;
+  }
+  .sea-banner p { font-size: 13.5px; color: #2B556D; max-width: 760px; }
+  .sea-path {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    background: #fff;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid #C2DCEB;
+    color: #0F4766;
+  }
+
+  /* Table view */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    min-width: 980px;
+  }
+  th {
+    text-align: left;
+    padding: 13px 14px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+  }
+  th.col-missing {
+    background: #FDF2EE;
+    color: var(--accent);
+  }
+  td {
+    padding: 14px;
+    border-bottom: 1px solid #EFECE6;
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.is-hot td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+  tr.is-done { opacity: 0.55; background: #F7F6F3; }
+  td.col-missing-cell {
+    background: #FFFBF9;
+    min-width: 220px;
+  }
+
+  .event-title { font-weight: 700; font-size: 14.5px; color: var(--text); margin-bottom: 4px; }
+  .event-sub { font-size: 12.5px; color: var(--muted); }
+  .sea-note {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--sea);
+    background: var(--sea-soft);
+    padding: 4px 8px;
+    border-radius: 6px;
+    display: inline-block;
+  }
+
+  .req-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .req-tag {
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--surface-soft);
+    color: #3C3A36;
+  }
+  .req-tag.have {
+    background: var(--green-soft);
+    color: var(--green);
+    text-decoration: line-through;
+    opacity: 0.78;
+  }
+  .missing-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    margin: 0 5px 5px 0;
+  }
+  .missing-tag.medium-warn {
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+  .ready-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--green-soft);
+    color: var(--green);
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    margin-bottom: 4px;
+  }
+  .badge.hot { background: var(--accent-soft); color: var(--accent); }
+  .badge.ok { background: var(--purple-soft); color: var(--purple); }
+  .badge.free { background: var(--green-soft); color: var(--green); }
+  .badge.warn { background: var(--amber-soft); color: var(--amber); }
+
+  .actions-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 155px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--surface-soft); }
+  .btn.primary { background: var(--text); color: #fff; border-color: var(--text); }
+  .btn.primary:hover { background: #33312E; }
+
+  .row-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .fav-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 7px;
+    font-size: 15px;
+    width: 30px;
+    height: 28px;
+    cursor: pointer;
+    color: #BBB4A8;
+  }
+  .fav-btn.active { color: #E6A100; border-color: #F0D58C; background: #FFFBF0; }
+  .status-select {
+    font-family: inherit;
+    font-size: 12px;
+    padding: 4px 6px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    flex: 1;
+  }
+  .ig-mini { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* Card Grid (alternative view) */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card.is-hot { border-left: 4px solid var(--accent); }
+  .card.is-done { opacity: 0.58; }
+  .card-missing-box {
+    background: #FFF9F7;
+    border: 1px solid #F6DDD6;
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .card-missing-box .label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  /* Resources */
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 18px;
+  }
+  .res-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .res-card h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 19px; margin-bottom: 12px; }
+  .res-card ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .res-card li { font-size: 13.5px; padding-bottom: 9px; border-bottom: 1px solid #F2EEE7; color: #363431; }
+  .res-card li:last-child { border-bottom: none; padding-bottom: 0; }
+  .res-card a { color: var(--purple); text-decoration: none; font-weight: 600; }
+
+  .closed-box {
+    margin-top: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+  }
+  .closed-box summary { cursor: pointer; font-weight: 600; color: var(--muted); font-size: 14px; }
+  .closed-box ul { margin-top: 10px; padding-left: 18px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 5px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 44px 20px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>Опен-коллы, чек-лист и Морская серия</h1>
+      <p>Разбор «Записок из инсты» · столбик «Чего не хватает у меня» пересчитывается сам от твоих галочек</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-pill hot">🔥 <strong id="hotStat">11</strong> горящих до 30 ноя</div>
+      <div class="stat-pill sea">🌊 <strong id="seaStat">20</strong> под Морскую серию</div>
+      <div class="stat-pill">📅 <strong id="deadStat">46</strong> с дедлайном</div>
+    </div>
+  </header>
+
+  <!-- MY INVENTORY PANEL -->
+  <section class="inventory-box">
+    <div class="inventory-head">
+      <h2>🎒 Мои готовые материалы <span style="font-weight:400">(зелёные уже найдены у тебя в папке — отмечай новые по мере готовности)</span></h2>
+      <span id="invCounter"></span>
+    </div>
+    <div class="inv-grid" id="inventoryGrid"></div>
+  </section>
+
+  <!-- TABS + VIEW SWITCH -->
+  <div class="tabs-bar">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="deadlines">📅 Календарь дедлайнов <span class="tab-count" id="deadCount">46</span></button>
+      <button class="tab-btn sea-tab" data-tab="sea">🌊 Папка: Морская серия <span class="tab-count" id="seaCount">20</span></button>
+      <button class="tab-btn" data-tab="nodate">📌 Без точного дедлайна <span class="tab-count" id="nodateCount">40</span></button>
+      <button class="tab-btn" data-tab="resources">📚 Полезное для художников</button>
+    </nav>
+    <div class="view-toggle" id="viewToggle">
+      <button class="view-btn active" data-view="table">📋 Таблица</button>
+      <button class="view-btn" data-view="cards">🃏 Карточки</button>
+    </div>
+  </div>
+
+  <!-- SEA SERIES BANNER -->
+  <section id="seaBanner" class="sea-banner hidden">
+    <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+      <img src="Морская_серия/01_Фото_работ/Dive_02_Общий_вид_под_углом.jpeg" alt="Нырять (Dive)" style="width:110px;height:110px;object-fit:cover;border-radius:12px;border:2px solid #fff;box-shadow:0 4px 14px rgba(15,71,102,0.18);">
+      <div>
+        <h2>🌊 Папка: «Морская серия» · работа №1 «Нырять» (Dive)</h2>
+        <p>Сюда отобраны опен-коллы и гранты, куда идеально зайдёт твоя скульптурная работа <strong>«Нырять» (Dive)</strong> и будущая морская серия (от гранта <strong>Ocean Culture Life £5 000</strong> до выставок в Черногории, Гоа, Неаполе, Москве и Европе). Все фото, видео, CV, манифесты, PDF-каталог и черновик концепции (RU/EN) уже собраны в папке:</p>
+        <div class="sea-path">c:\Users\Екатерина\.antigravity\Морская_серия\</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTER BAR -->
+  <section id="filterBar" class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" class="search-input" type="text" placeholder="Поиск по названию, городу, условиям, недостающему (например: Милан, бесплатно, видео-питч)...">
+    </div>
+    <div class="chips" id="chipContainer">
+      <button class="chip active" data-filter="all">Все</button>
+      <button class="chip" data-filter="tierA">🥇 Топ-приоритет (A)</button>
+      <button class="chip" data-filter="online">🌐 Онлайн / Гибрид</button>
+      <button class="chip" data-filter="ship">📦 Отправка работы</button>
+      <button class="chip" data-filter="inperson">✈️ Личное присутствие</button>
+      <button class="chip" data-filter="hot">🔥 Горящие</button>
+      <button class="chip" data-filter="free">💸 Бесплатно / Грант</button>
+      <button class="chip" data-filter="easy">⚡ Почти готово (≤ 2)</button>
+      <button class="chip" data-filter="residency">🏛️ Резиденции</button>
+      <button class="chip" data-filter="fav">⭐ Избранное</button>
+    </div>
+  </section>
+
+  <!-- CONTENT CONTAINER -->
+  <section id="listContainer"></section>
+
+  <!-- RESOURCES TAB -->
+  <section id="tab-resources" class="hidden">
+    <div class="res-grid">
+      <div class="res-card">
+        <h2>🛒 Продажи, платформы и ниши</h2>
+        <ul>
+          <li><strong>Artmajeur</strong> — международная онлайн-площадка, упомянутая как рабочая для художников из России.</li>
+          <li><strong>Saatchi Art, Artfinder, Artsy, Artsper</strong> — 4 крупные международные онлайн-платформы для продаж (важно проверять актуальные комиссии и условия приёма).</li>
+          <li><strong>Artcenter.by</strong> — площадка для художников из Беларуси.</li>
+          <li><strong>Topcreator.art</strong> — действующая арт-платформа.</li>
+          <li><strong>Арт-ярмарки:</strong> 35% продаж галерей приходится именно на ярмарки — дорого, но стратегически сильный канал.</li>
+          <li><strong>Прямые продажи без маркетплейсов:</strong> маркетплейсы берут высокие комиссии и не отдают базу клиентов — выгодно параллельно качать прямые продажи.</li>
+          <li><strong>Ниша отелей (HoReCa):</strong> отели лучше всего реагируют на <em>экспрессионизм, абстракционизм и модульные / скульптурные работы</em>.</li>
+          <li><strong>Интерьерный инсайт:</strong> в дизайне интерьера <em>материал</em> (тактильность, игра света, долговечность) часто важнее цвета и формы.</li>
+        </ul>
+      </div>
+      <div class="res-card">
+        <h2>🇦🇪 Арт-рынок ОАЭ</h2>
+        <ul>
+          <li><strong>Дубай</strong> — коммерция, частные галереи, продажи.</li>
+          <li><strong>Абу-Даби</strong> — крупные институции, музейные проекты, ярмарка <strong>Frieze Abu Dhabi</strong>.</li>
+          <li><strong>Шарджа</strong> — исследовательское искусство и гранты.</li>
+          <li><strong>Площадки:</strong> Sharjah Art Foundation, Alserkal Arts Foundation, Ras Al Khaimah Art Festival.</li>
+        </ul>
+      </div>
+      <div class="res-card">
+        <h2>🔍 Агрегаторы опен-коллов и грантов</h2>
+        <ul>
+          <li><strong>NYFA (New York Foundation for the Arts)</strong> — один из главных мировых агрегаторов грантов и резиденций.</li>
+          <li><strong>Run Artist Run (RAR)</strong> — проверенный источник проектных грантов (деньги чаще дают под конкретный проект, а не «на практику вообще»).</li>
+          <li><strong><a href="https://opencalls.ru" target="_blank">Opencalls.ru</a></strong> и <strong><a href="https://artguide.com" target="_blank">Artguide.com</a></strong> — русскоязычные агрегаторы опен-коллов (на Artguide вышел свежий обзор ноябрь–январь).</li>
+          <li><strong>@opencallphoto</strong> (Telegram), <strong>@haloresidenceart</strong> (Telegram — подборка зимы 2026/27) и <strong>Open Call for Artists</strong> — свежие дайджесты международных конкурсов, грантов и резиденций. <em>💡 Лайфхак: opencallforartists.com прячет кнопку подачи за регистрацией/подпиской — не плати им, просто гугли название конкурса или скидывай мне, чтобы податься напрямую на сайте организатора.</em></li>
+          <li><strong>ArtHelper</strong> — платформа SEO-продвижения профилей художников в Google (прямые запросы коллекционеров без комиссии).</li>
+          <li><strong>@artplacer.app</strong> и <strong>@4bidden4ruit</strong> (Instagram) — ежемесячные подборки опен-коллов и грантов.</li>
+          <li><strong>Opportunity Square</strong> и <strong>Makers Mindset</strong> — гранты для креативных индустрий.</li>
+          <li><strong>Регионы с сильными резиденциями:</strong> Юг Франции, Тайвань, Греция (Тинос).</li>
+        </ul>
+      </div>
+      <div class="res-card">
+        <h2>💼 8 грантов для женщин-предпринимателей</h2>
+        <ul>
+          <li><strong>Cartier Women's Initiative</strong> — $100 000 <em>(международный!)</em></li>
+          <li><strong>Fund Her Future</strong> — $50 000</li>
+          <li><strong>She's Connected</strong> — $50 000</li>
+          <li><strong>Boundless Future</strong> — $50 000</li>
+          <li><strong>Women's Founders Network</strong> — $25 000</li>
+          <li><strong>Amber Business Grant</strong> — $10 000</li>
+          <li><strong>BMO Celebrating Women</strong> — $10 000</li>
+          <li><strong>HER Rise Micro Grant</strong> — <em>на картинке $10 000, но реальная сумма меньше — проверять на сайте</em>.</li>
+        </ul>
+      </div>
+      <div class="res-card">
+        <h2>🎓 Гайды, обучение и локальные события</h2>
+        <ul>
+          <li><strong>📍 Подгорица (декабрь 2026, по средам 18:00–20:00):</strong> живые арт-воркшопы по живописи и смешанным медиа (материалы включены) — прямо рядом с Баром! (#389113)</li>
+          <li><strong>📍 Белград (открылась 27 ноя):</strong> новая галерея <strong>FSU Plus</strong> (ул. Светозара Милетича 12) — стоит взять на заметку для выставок в регионе (#389060).</li>
+          <li><strong>📍 Подгорица (26–27 ноя 2026):</strong> выставка «Маленькие шаги. Большие перемены» во Дворце Петровича (экология и мир — прямо рядом с тобой!).</li>
+          <li><strong>Бесплатный онлайн мастер-класс (1–2 дек):</strong> как сделать творчество востребованным на арт-рынке в 2027 году (для европейских художников, #389076).</li>
+          <li><strong>Онлайн-курс «Самиздат» (Bratec Lis School):</strong> 5 занятий по созданию авторских изданий и зинов от концепции до переплёта (#388975).</li>
+          <li><strong>Цифровые продукты для художников:</strong> монетизация через гайды, шаблоны, онлайн-МК и скачиваемые арт-продукты.</li>
+          <li><strong>Тайный Санта для творческих (3 дек):</strong> обмен подарками (~€15) и знакомство с креативными людьми в своём городе.</li>
+          <li><strong>Visual Art Journal (№55):</strong> международный журнал-витрина современного искусства.</li>
+          <li><strong>Подготовка к арт-ярмарке:</strong> заявка → визуализация стенда → работы → полиграфия → монтаж → освещение → оформление → упаковка.</li>
+          <li><strong>GetArtFit — «Маршрут художника»</strong> и <strong>Арт Лифт (@artlift.agency)</strong> — карьерная стратегия и практикум по портфолио.</li>
+          <li><strong>Uncool Gallery — Artist–Gallery Lab:</strong> 6 мес. онлайн + возможен Artsy <em>(внимательно читать договор)</em>.</li>
+          <li>🚩 <strong>Осторожно — Jami Gallery (Сеул, Корея):</strong> высокий риск «тщеславной галереи» (vanity gallery), мутные контакты и непрозрачные условия (#389063).</li>
+          <li>🚩 <strong>Пропустить:</strong> «5 шагов к заработку на творчестве (слово ШАГ)» — высокий риск инфоцыганства.</li>
+        </ul>
+      </div>
+    </div>
+    <details class="closed-box">
+      <summary>⏳ Уже прошедшие / закрытые (11 постов)</summary>
+      <ul>
+        <li>14 ноя — Календарь «Остановка» (прошёл, #388976)</li>
+        <li>15 ноя — KAF Artist Prize 2026 (прошёл + для азиатских художников, #388984)</li>
+        <li>16 ноя — Женская уличная фотография NY (прошёл)</li>
+        <li>22 ноя — TOTALLY OPEN (#389181), Uncool Gallery (приоритетный дедлайн прошёл), SISTEMA GALLERY маркет, Arts to Hearts «Артист года 2026», Сеул, встреча Art Basel</li>
+        <li>Закрыт — ACC Galerie Weimar (Германия, €1 100/мес) — в закладки на следующий год</li>
+        <li>4 дек — ChristmART 2026 Будапешт (открытие выставки, не опен-колл)</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<script>
+const INVENTORY_ITEMS = [
+  { id: "cv", label: "CV / Биография (RU/EN)", defaultHave: true },
+  { id: "statement", label: "Artist Statement (RU/EN)", defaultHave: true },
+  { id: "website", label: "Онлайн-портфолио / сайт", defaultHave: true },
+  { id: "photos_hr", label: "Фото работ (вкл. «Нырять» / Dive)", defaultHave: true },
+  { id: "pdf_portfolio", label: "PDF-портфолио / Artwork List", defaultHave: true },
+  { id: "proposal", label: "Концепция «Нырять» и Морской серии (RU/EN)", defaultHave: true },
+  { id: "headshot", label: "Портрет художника (headshot)", defaultHave: false },
+  { id: "sketches", label: "Эскизы / план развески / 3D-идея", defaultHave: false },
+  { id: "video_pitch", label: "Видео-питч (1–2 мин)", defaultHave: false },
+  { id: "budget", label: "Бюджет и таймлайн проекта", defaultHave: false },
+  { id: "reference", label: "Рекомендация арт-профессионала", defaultHave: false },
+  { id: "large_format", label: "Крупный формат (от 120–150 см)", defaultHave: false },
+  { id: "entry_fee", label: "Бюджет на оргвзнос / оплату после отбора", defaultHave: false },
+  { id: "photo_medium", label: "Профильная фотография (не живопись)", defaultHave: false, isMedium: true },
+  { id: "printmaking", label: "Печатная графика (printmaking)", defaultHave: false, isMedium: true }
+];
+
+const INV_MAP = Object.fromEntries(INVENTORY_ITEMS.map(x => [x.id, x]));
+
+const DEADLINES = [
+  {
+    id: "d1", tab: "deadlines", date: "2026-11-24", dateLabel: "24 ноя 2026", hot: true, verified: true, free: false,
+    tags: ["all-media"], seaFit: true, seaReason: "Свободная тема + можно участвовать с новой картиной в цифровом формате без пересылки холста.",
+    title: "Выставка в Мадриде (Arrival Gallery)", city: "Мадрид, Испания", format: "Любые техники, физ. или диджитал",
+    reqs: ["photos_hr", "statement", "cv", "entry_fee"],
+    conditions: "Подача бесплатная, плата после отбора. Выставка 2–5 дек 2026 (Calle Valencia 17).",
+    url: "https://www.arrivalgallery.com", urlLabel: "arrivalgallery.com",
+    gcal: "https://www.google.com/calendar/event?eid=am1mc2s2dnFmZzg4Z3Bmdmc4cXU5MnQ0aGsgZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 17:28 (#388220)"
+  },
+  {
+    id: "d2", tab: "deadlines", date: "2026-11-25", dateLabel: "25 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Черногория (Адриатика) — морская тематика здесь идеально попадает в локальный контекст!",
+    title: "Конкурс «Простор» (Matica Srpska)", city: "Никшич, Черногория", format: "Визуальное искусство",
+    reqs: ["photos_hr", "cv", "statement"],
+    conditions: "Приз: персональная выставка. Заявка по ссылке в шапке профиля Matica Srpska / Тибор.",
+    url: "", gcal: "https://www.google.com/calendar/event?eid=cXVicWIzNHJ2dWRmaTBsNGd2c3BuN2trMjAgZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 21:08 (#388268)"
+  },
+  {
+    id: "d3", tab: "deadlines", date: "2026-11-27", dateLabel: "27 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Moments. Gallery — Dream Downtown «Holidays» (онлайн)", city: "Нью-Йорк, США (онлайн / экраны 24/7)", format: "Цифровые файлы (JPEG/PNG/MP4)",
+    reqs: ["photos_hr"],
+    conditions: "Бесплатная подача, экраны в Dream Downtown + QR-код на сайт.",
+    url: "https://www.gallery.momentsagency.xyz/artist-form/", urlLabel: "Форма подачи", gcal: "https://www.google.com/calendar/event?eid=N2QxYTc5ZTR0bWZmY3E0bm42dWFpczYydTAgZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя 03:02 / 27 ноя 12:09 МЕ (#388350, #389218)"
+  },
+  {
+    id: "d4", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Если новая морская картина крупного формата (от 120–150 см) или планируешь крупный холст в серию — прямое попадание!",
+    title: "Open-call «Большая вещь» (Галерея Шмуклер)", city: "Москва, Россия", format: "Крупная живопись/графика/фото (от 120–150 см), скульптура",
+    reqs: ["photos_hr", "large_format", "proposal", "pdf_portfolio", "cv", "statement"],
+    conditions: "Нужны фото/видео работ (или проект с эскизами), концепция, портфолио, CV, Artist Statement.",
+    url: "https://shmuklergallery.com", urlLabel: "shmuklergallery.com",
+    gcal: "https://www.google.com/calendar/event?eid=MmpiNTN0MDE2MWlvczJzOW5vcmN0dTBnYTAgZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 17:27 (#388217)"
+  },
+  {
+    id: "d5", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "Резиденция про природу и стихии — морская/водная серия + эконаправление круто зайдут в заявку.",
+    title: "Арт-резиденция Bernheim Artist in Residence", city: "Кентукки, США", format: "Визуальное искусство, mixed media",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal", "reference"],
+    conditions: "Бесплатно (6–8 нед.): жильё, студия, стипендия $2 500. Подача через SlideRoom (нужны референсы/контакты рекомендателей).",
+    url: "https://bernheim.org/air", urlLabel: "bernheim.org/air",
+    gcal: "https://www.google.com/calendar/event?eid=bHV2YzdhMGtmcW5rb3Q4djZtMmQ2NXYyZTQgZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя, 00:53 (#388324)"
+  },
+  {
+    id: "d6", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Beam Camp — конкурс идей арт-объектов", city: "Нью-Гэмпшир, США", format: "Масштабная инсталляция / арт-объект",
+    reqs: ["proposal", "sketches", "pdf_portfolio", "cv"],
+    conditions: "Бесплатно. Приз $5 000 + $15 000 на реализацию. Заявка: 1 PDF (идея, эскизы/рендеры, CV).",
+    url: "https://www.beamcenter.org/opencall", urlLabel: "beamcenter.org/opencall",
+    gcal: "https://www.google.com/calendar/event?eid=ZG9vYTJqazBvbm50bmpsdm91Mml2MnA5bTggZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя, 02:46 (#388345)"
+  },
+  {
+    id: "d7", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: false, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Котор (Бока-Которский залив!) — персональная выставка морской серии в приморском городе звучит идеально.",
+    title: "Выставка 2027 в Городской галерее Котора", city: "Котор, Черногория", format: "Персональная / групповая выставка",
+    reqs: ["photos_hr", "cv", "proposal"],
+    conditions: "Нужно: 10 фото работ, биография, концепция выставки, контакты. Email: gradskagalerija@gmail.com. ⚠️ Проверить актуальность.",
+    url: "https://kckotor.me", urlLabel: "kckotor.me",
+    gcal: "https://www.google.com/calendar/event?eid=ZDRpbXVjdXRubTRnNzY2ajI1ajdxcXNvZTggZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 17:28 (#388219)"
+  },
+  {
+    id: "d8", tab: "deadlines", date: "2026-12-01", dateLabel: "1 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media", "photo"], seaFit: true, seaReason: "🔥 ГЛАВНОЕ ПОПАДАНИЕ 10/10! Грант до £5 000 именно на историю об океане/море (категория Inspire — чистая визуальная эмоция, подходит иллюстрация/визуал).",
+    title: "Грант Ocean Culture Life (до £5 000)", city: "Международный", format: "Визуал / иллюстрация / фото / кино / текст",
+    reqs: ["photos_hr", "proposal", "video_pitch", "budget"],
+    conditions: "Гранты £1k / £3k / £5k. Нужна бесплатная регистрация на сайте + видео-питч 1–2 мин + PDF до 2 стр. с бюджетом и таймлайном.",
+    url: "https://pagesoceanculturelife.com/storytelling-grants-programme", urlLabel: "Подать заявку",
+    gcal: "https://www.google.com/calendar/event?eid=OTQ0cGw3b2ZnZDlnbmpuaXY4dms4OXFmNTQgZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя, 02:29 (#388338)"
+  },
+  {
+    id: "d9", tab: "deadlines", date: "2026-12-04", dateLabel: "4 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Арт-резиденция IASPIS (Стокгольм)", city: "Стокгольм, Швеция", format: "Визуальные искусства",
+    reqs: ["photos_hr", "cv", "statement", "reference"],
+    conditions: "Бесплатно на 3 мес. ВАЖНО: для иностранных авторов подача только через рекомендацию/приглашение арт-профессионала.",
+    url: "https://www.konstnarsnamnden.se", urlLabel: "konstnarsnamnden.se",
+    gcal: "https://www.google.com/calendar/event?eid=czU2anVxdjRyczZ2cmdzNnByazVva3BvcDQgZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя, 03:00 (#388347)"
+  },
+  {
+    id: "d10", tab: "deadlines", date: "2026-12-06", dateLabel: "6 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "OPEN CALL 2027 — SB Space Between", city: "Нюрнберг, Германия", format: "Site-specific проекты и эскизы",
+    reqs: ["proposal", "sketches", "pdf_portfolio"],
+    conditions: "Отправить PDF на contact@itisnthappening.com. Тема: OPEN CALL – Projects. SB – Space Between Steinbühler Tunnel 1, 90443 Nuremberg.",
+    url: "mailto:contact@itisnthappening.com", urlLabel: "Написать email",
+    gcal: "https://www.google.com/calendar/event?eid=dWFraGUxc3JqbDUzbjVudDk0MnIzNmNsMzggZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 22:41 (#388284)"
+  },
+  {
+    id: "d11", tab: "deadlines", date: "2026-12-10", dateLabel: "10 дек 2026", hot: false, verified: false, free: false,
+    tags: ["photo"], seaFit: false,
+    title: "Rotterdam Photo 2027 («Vibrance»)", city: "Роттердам, Нидерланды", format: "Фотография",
+    reqs: ["photo_medium", "photos_hr", "statement", "entry_fee"],
+    conditions: "⚠️ Проверить на сайте/Picter, продлена ли подача до 10 дек (основной дедлайн был 4 ноя).",
+    url: "https://rotterdamphoto.eu", urlLabel: "rotterdamphoto.eu",
+    gcal: "https://www.google.com/calendar/event?eid=aWo0YXVvM2U0OTU1a29rZmVlaGdtZnMzNXMgZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 22:37 (#388278)"
+  },
+  {
+    id: "d12", tab: "deadlines", date: "2026-12-10", dateLabel: "10 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "109-я выставка и стипендия (Art Society of India)", city: "Индия", format: "Визуальное искусство",
+    reqs: ["photos_hr", "cv", "statement"],
+    conditions: "Стипендия на 2027 год. Заявки отправлять на email: theartsocietyofindia@gmail.com.",
+    url: "mailto:theartsocietyofindia@gmail.com", urlLabel: "Отправить email",
+    gcal: "https://www.google.com/calendar/event?eid=NWY4OWtqaTN2Z2VyaTdnaWRhcDdlNnZxOTAgZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя, 02:26 (#388334)"
+  },
+  {
+    id: "d13", tab: "deadlines", date: "2026-12-11", dateLabel: "11 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "Резиденция у озера Blue Mountain Lake (водный/природный контекст) + $5 500 стипендия и студия для создания серии!",
+    title: "Арт-резиденция Adirondack Experience ($5 500)", city: "Нью-Йорк, США", format: "Визуальное искусство + мастер-классы",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "На 2027 год: $5 000 стипендия + $500 проезд + $250 материалы + жильё. Контакт: cbraunstein@theadkx.org.",
+    url: "https://www.theadkx.org", urlLabel: "theadkx.org",
+    gcal: "https://www.google.com/calendar/event?eid=c243dmMxOTNiMjMxNTk1Z2FqbmpsNTg0M3MgZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя, 00:58 (#388328)"
+  },
+  {
+    id: "d14", tab: "deadlines", date: "2026-12-13", dateLabel: "13 дек 2026", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "Arts to Hearts Project — Garden Edition", city: "Международный (книга)", format: "Ручные работы (цветы, сад, пейзаж)",
+    reqs: ["photos_hr", "headshot", "cv", "statement", "entry_fee"],
+    conditions: "Публикация 101 художника в книге. Платная подача (от $21).",
+    url: "https://artstoheartsproject.com", urlLabel: "artstoheartsproject.com",
+    gcal: "https://www.google.com/calendar/event?eid=aW50dnNiOWVhbGtybjVvZTdwZHFpbnEyYmsgZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя, 03:28 (#388359)"
+  },
+  {
+    id: "d15", tab: "deadlines", date: "2026-12-14", dateLabel: "14 дек 2026", hot: false, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Конкурс для молодых художников (UNAW Gallery)", city: "Сеул / Международный", format: "Визуальное искусство",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "statement"],
+    conditions: "Email: info@unawgallery.com. ⚠️ Проверить актуальность на сайте.",
+    url: "https://unawgallery.com", urlLabel: "unawgallery.com",
+    gcal: "https://www.google.com/calendar/event?eid=Zm1mZWFydWhwOHZvNW9pc25sMjAxMzF2YzggZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 17:26 (#388215)"
+  },
+  {
+    id: "d16", tab: "deadlines", date: "2026-12-22", dateLabel: "22 дек 2026", hot: false, verified: true, free: true,
+    tags: ["photo"], seaFit: false,
+    title: "Photoville Festival 2027 (Нью-Йорк)", city: "Нью-Йорк, США", format: "Уличные фотовыставки",
+    reqs: ["photo_medium", "photos_hr", "proposal", "cv"],
+    conditions: "Подача бесплатная; организаторы покрывают печать, продакшн, монтаж + гонорар.",
+    url: "https://photoville.nyc", urlLabel: "photoville.nyc",
+    gcal: "https://www.google.com/calendar/event?eid=bmlqNWVpZTljdWJ2anFjaHNwMjM3aGMwazAgZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя, 03:29 (#388361)"
+  },
+  {
+    id: "d17", tab: "deadlines", date: "2026-12-31", dateLabel: "31 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "Полностью оплачиваемая резиденция (перелёт + жильё + грант 10k юаней) — можно подать проект развития морской/водной серии!",
+    title: "Арт-резиденция A4 в Чэнду (Китай)", city: "Чэнду, Китай", format: "Междисциплинарное и визуальное искусство",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal", "headshot"],
+    conditions: "Бесплатно! Перелёт, жильё (от 8 нед.), мастерская, грант 10 000 юаней. Анкета с сайта + отправка на a4residency@a4am.cn.",
+    url: "https://www.a4artmuseum.com", urlLabel: "a4artmuseum.com",
+    gcal: "https://www.google.com/calendar/event?eid=Z3R0OGZrOGtraDZrdTVmODJscTBqNGlvZTQgZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 17:17 (#388199)"
+  },
+  {
+    id: "d18", tab: "deadlines", date: "2026-12-31", dateLabel: "31 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "Тема «Practices of Relation» (человек, эмоции, wellbeing) — морская серия как пространство тишины/восстановления отлично ложится!",
+    title: "Международный конкурс IRIS 2027 (до €20 000)", city: "Милан, Италия", format: "Художники, фотографы, дизайнеры",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Casa degli Artisti: 10 проектов получат рабочие пространства в Милане + поддержку из фонда €20 000.",
+    url: "https://casadegliartisti.org", urlLabel: "casadegliartisti.org",
+    gcal: "https://www.google.com/calendar/event?eid=Y280aWoyYTFpYzU3Ym0zZTE3c2I2Z2FwcDggZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 17:19 (#388211)"
+  },
+  {
+    id: "d19", tab: "deadlines", date: "2026-12-31", dateLabel: "31 дек 2026", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: true, seaReason: "Успеешь доделать 2–3 картины морской серии к 31 декабря и податься на выставку в Лондоне (есть цифровой формат).",
+    title: "Выставка в Лондоне (Arrival Gallery)", city: "Лондон, Великобритания", format: "Живопись, фото, скульптура, иллюстрация",
+    reqs: ["photos_hr", "statement", "cv", "entry_fee"],
+    conditions: "Выставка 15–17 янв 2027 (56 Dawes Road, Fulham). Подача бесплатная, плата после отбора.",
+    url: "https://www.arrivalgallery.com", urlLabel: "arrivalgallery.com",
+    gcal: "https://www.google.com/calendar/event?eid=ZWhqdnQ2Y2Y3OXFscG5zMjRmdWFhNm9sMG8gZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 18:18 (#388247)"
+  },
+  {
+    id: "d20", tab: "deadlines", date: "2027-01-13", dateLabel: "13 янв 2027", hot: false, verified: true, free: true,
+    tags: ["all-media", "photo"], seaFit: true, seaReason: "Тема «Метафора в искусстве» + море как символ/метафора — супер-простая онлайн-подача на русском и приз 50 000 ₽!",
+    title: "Конкурс «Сила символа» (приз 50 000 ₽)", city: "Онлайн (РФ / Международный)", format: "Живопись, графика, фото и др.",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Призовой фонд 50 000 ₽, публикации, онлайн-выставка.",
+    url: "https://opencalls.ru/symbol27", urlLabel: "opencalls.ru/symbol27",
+    gcal: "https://www.google.com/calendar/event?eid=M2UxcHByOXBiOTY2MTFmYzlpZHZyZzM0czggZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 22:43 (#388285)"
+  },
+  {
+    id: "d21", tab: "deadlines", date: "2027-01-13", dateLabel: "13 янв 2027", hot: false, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Журнал Storehouse (32-й выпуск — СИСТЕМЫ)", city: "Международный (журнал)", format: "Визуальное искусство",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Подача через форму в шапке профиля в Инсте. ⚠️ Проверить активную ссылку.",
+    url: "", gcal: "https://www.google.com/calendar/event?eid=MjRmZjlmamNya3Q1dmJzaXM5cmNndjNwam8gZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя, 00:49 (#388322)"
+  },
+  {
+    id: "d22", tab: "deadlines", date: "2027-01-15", dateLabel: "15 янв 2027", hot: false, verified: true, free: true,
+    tags: ["photo"], seaFit: false,
+    title: "Artkoko Black & White Awards (100 000 ₽)", city: "Новосибирск / Международный", format: "Чёрно-белая фотография (JPEG от 1500 px)",
+    reqs: ["photo_medium", "photos_hr"],
+    conditions: "Приз 100 000 ₽ + выставка в Новосибирске. Первая заявка бесплатна.",
+    url: "https://lk.artkoko.ru", urlLabel: "lk.artkoko.ru",
+    gcal: "https://www.google.com/calendar/event?eid=OXFkaTIybmZyaWUzbWo0dGFkamRobjYycjggZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 22:39 (#388281)"
+  },
+  {
+    id: "d23", tab: "deadlines", date: "2027-01-15", dateLabel: "15 янв 2027", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Гранты на соло-выставки (Alberta Printmakers)", city: "Калгари, Канада", format: "Печатная графика (printmaking)",
+    reqs: ["printmaking", "photos_hr", "proposal", "sketches", "cv"],
+    conditions: "Оплачиваемая по ставкам CARFAC соло-выставка. Нужен текст концепции (до 500 слов) + 10 работ + план развески. Email: apgallerychair@gmail.com.",
+    url: "https://albertaprintmakers.com/get-involved/calls-for-exhibition-proposals/", urlLabel: "albertaprintmakers.com",
+    gcal: "https://www.google.com/calendar/event?eid=N2ltZ2c3Zmx0bTdhZjJyYjRrOGhmbGNzZmMgZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя, 00:47 (#388316)"
+  },
+  {
+    id: "d24", tab: "deadlines", date: "2027-01-28", dateLabel: "28 янв 2027", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: true, seaReason: "К концу января морская серия уже будет готова полностью — можно податься целой мини-серией!",
+    title: "Выставка в Амстердаме (Arrival Gallery)", city: "Амстердам, Нидерланды", format: "Живопись, фото, скульптура, диджитал",
+    reqs: ["photos_hr", "statement", "cv", "entry_fee"],
+    conditions: "Выставка 12–14 фев 2027. Плата за размещение после отбора.",
+    url: "https://www.arrivalgallery.com", urlLabel: "arrivalgallery.com",
+    gcal: "https://www.google.com/calendar/event?eid=NTg2M3IyYzJhb2hnZXZqbjQ0dWM0c2dpbGcgZS5kLnJhenVtb3ZhQG0",
+    igHint: "22 ноя, 23:09 (#388298)"
+  },
+  {
+    id: "d25", tab: "deadlines", date: "2027-02-11", dateLabel: "11 фев 2027", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "Выставка в Милане (Arrival Gallery)", city: "Милан, Италия", format: "Физический или цифровой показ",
+    reqs: ["photos_hr", "statement", "cv", "entry_fee"],
+    conditions: "Выставка 26–28 фев 2027 (Via Emilio Gola 5). Плата после отбора.",
+    url: "https://www.arrivalgallery.com", urlLabel: "arrivalgallery.com",
+    gcal: "https://www.google.com/calendar/event?eid=cWswc2x2bWxydmN2MjU4aXN1bmlyN3I3NWMgZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя, 03:20 (#388358)"
+  },
+  {
+    id: "d26", tab: "deadlines", date: "2027-08-26", dateLabel: "26 авг 2027", hot: false, verified: false, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "Выставка в Сиднее (Arrival Gallery)", city: "Сидней, Австралия", format: "Физический или цифровой показ",
+    reqs: ["photos_hr", "statement", "cv", "entry_fee"],
+    conditions: "Выставка 10–12 сен 2027. ⚠️ Проверить актуальность на сайте.",
+    url: "https://www.arrivalgallery.com", urlLabel: "arrivalgallery.com",
+    gcal: "https://www.google.com/calendar/event?eid=dWtrMGhjOTZtdDJmdjlxOWVka21xdmFiYzAgZS5kLnJhenVtb3ZhQG0",
+    igHint: "23 ноя, 01:00 МЕ (#388348)"
+  },
+  // === НОВАЯ ПАЧКА ОТ 25 НОЯ 2026 ===
+  {
+    id: "d27", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: false,
+    tags: ["all-media"], seaFit: true, seaReason: "Премия для женщин-художниц (свободная тема, 100 мест, книга + денежные призы) — «Нырять» отлично смотрится на дневном свету!",
+    title: "Woman Artist Award 2026 (Arts to Hearts)", city: "Международный (книга + приз)", format: "Женщины-художницы, любые техники",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Нужны фото работ при дневном свете, название, материал, размер, имя и страна. Денежные призы + книга. Платная подача.",
+    url: "https://artstoheartsproject.com", urlLabel: "artstoheartsproject.com",
+    igHint: "23 ноя, 12:50 МЕ (#388405)"
+  },
+  {
+    id: "d28", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: false,
+    tags: ["all-media"], seaFit: true, seaReason: "Тема COLOR (яркость цвета, эмоции, текстура) — прямо про концепцию «Нырять»! 2D и 3D принимают, призы до $5 000 + Artsy.",
+    title: "TERAVARNA 12th COLOR (призы до $5 000)", city: "Международный (онлайн + Artsy)", format: "Живопись, скульптура, mixed media (2D/3D)",
+    reqs: ["photos_hr", "entry_fee"],
+    conditions: "Строгий дедлайн 30 ноя! Взнос $20 за работу. Призы до $5 000 + публикация и Artsy.",
+    url: "https://www.teravarna.com", urlLabel: "teravarna.com",
+    igHint: "23 ноя, 17:18 МЕ (#388474)"
+  },
+  {
+    id: "d29", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "Art Seen Magazine (февральский выпуск 2027)", city: "Международный (журнал)", format: "Живопись, скульптура, инсталляции, mixed media",
+    reqs: ["photos_hr", "cv", "statement", "website", "entry_fee"],
+    conditions: "Нужно 3–4 фото 300 dpi, био, Artist Statement, сайт. Взнос ~$30.",
+    url: "https://www.thecuratorssalon.com/submissions", urlLabel: "Подать в журнал",
+    igHint: "24 ноя, 13:07 МЕ (#388591)"
+  },
+  {
+    id: "d30", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "Арт-ярмарка JIAF 2026", city: "Международный", format: "Арт-ярмарка",
+    reqs: ["photos_hr", "entry_fee"],
+    conditions: "Регистрация по QR-коду на афише в исходном посте.",
+    url: "", igHint: "25 ноя, 12:28 МЕ (#388892)"
+  },
+  {
+    id: "d31", tab: "deadlines", date: "2026-12-04", dateLabel: "4 дек 2026", hot: false, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Summer Dance Forever — дизайн футболки", city: "Амстердам / Международный", format: "Графический дизайн / иллюстрация",
+    reqs: ["sketches"],
+    conditions: "⚠️ В посте указано €500, но фактчек предупреждает, что приз может быть неденежным.",
+    url: "", igHint: "23 ноя, 23:26 МЕ (#388534)"
+  },
+  {
+    id: "d32", tab: "deadlines", date: "2026-12-04", dateLabel: "4 дек 2026", hot: false, verified: true, free: false,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Арт-резиденция 2027 (апрель–декабрь)", city: "Международный", format: "Студия + финальная выставка",
+    reqs: ["photos_hr", "cv", "proposal", "entry_fee"],
+    conditions: "Индивидуальные студии, поддержка логистики, выставка. Платная (самофинансирование).",
+    url: "", igHint: "23 ноя, 15:34 МЕ (#388459)"
+  },
+  {
+    id: "d33", tab: "deadlines", date: "2026-12-10", dateLabel: "10 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Сербия (соседи с Черногорией!) — бесплатная выставка, галерея покрывает зал, каталог, постеры и обратную доставку!",
+    title: "Галерея «Meander» — программа на 2027 год", city: "Апатин, Сербия", format: "Персональная / групповая выставка",
+    reqs: ["photos_hr", "cv", "proposal"],
+    conditions: "БЕСПЛАТНО! Нужно: био, концепция, 10 фото работ, список техоборудования. Email: galerijameander@yahoo.com.",
+    url: "mailto:galerijameander@yahoo.com", urlLabel: "Отправить email",
+    igHint: "24 ноя, 23:47 МЕ (#388839)"
+  },
+  {
+    id: "d34", tab: "deadlines", date: "2026-12-10", dateLabel: "10 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Бесплатная подача до 3 работ (живопись, скульптура, mixed media), 0% комиссии с продаж — можно подать «Нырять»!",
+    title: "Domio Gallery — Gran Finale 26", city: "Онлайн (международный)", format: "Живопись, скульптура, mixed media (до 3 работ)",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Подача БЕСПЛАТНАЯ, оплата (~€30) только при отборе. Каталог, архив, 0% комиссии.",
+    url: "https://domiogallery.com", urlLabel: "domiogallery.com",
+    igHint: "24 ноя, 10:26 МЕ (#388573)"
+  },
+  {
+    id: "d35", tab: "deadlines", date: "2026-12-14", dateLabel: "14 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "NOWA SZTUKA — KLIN GALLERY (аукцион)", city: "Варшава, Польша", format: "Независимые художники, аукцион от 1000 злотых",
+    reqs: ["photos_hr", "cv"],
+    conditions: "Аукцион в известной варшавской галерее (старт от 1 000 PLN). Email: info@klingallery.com.",
+    url: "https://klingallery.com", urlLabel: "klingallery.com",
+    igHint: "24 ноя, 23:47 МЕ (#388838)"
+  },
+  {
+    id: "d36", tab: "deadlines", date: "2026-12-15", dateLabel: "15 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Figurative Art & Portrait (уточнён дедлайн!)", city: "Онлайн (3D-галерея)", format: "Фигуратив и портрет",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Бесплатная подача, плата только при отборе. Денежные призы, 3D-галерея.",
+    url: "", igHint: "25 ноя, 10:51 МЕ (#388870)"
+  },
+  {
+    id: "d37", tab: "deadlines", date: "2026-12-15", dateLabel: "15 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Выставка «НЕОПАЛИМАЯ» (галерея «Коллекция»)", city: "Новосибирск, Россия", format: "Живопись, акварель, графика, керамика",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Тема: внутренняя сила женщины.",
+    url: "", igHint: "25 ноя, 10:51 МЕ (#388871)"
+  },
+  {
+    id: "d38", tab: "deadlines", date: "2026-12-23", dateLabel: "23 дек 2026", hot: false, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Open Call 2027 (Постчеловеческое / Принадлежность)", city: "Международный", format: "Современное искусство",
+    reqs: ["photos_hr", "proposal"],
+    conditions: "3 темы: Постчеловеческое состояние, Политика принадлежности, Мир больше, чем человек. ⚠️ Проверить первоисточник.",
+    url: "", igHint: "23 ноя, 23:23 МЕ (#388532)"
+  },
+  {
+    id: "d39", tab: "deadlines", date: "2026-12-31", dateLabel: "31 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "ТОП-грант! $10 000 на продакшн + $5 000 гонорар в Сан-Франциско для скульптуры/инсталляции/междисциплинарных проектов!",
+    title: "500 Capp Street — выставка в Сан-Франциско ($10 000)", city: "Сан-Франциско, США", format: "Скульптура, инсталляция, междисциплинарные проекты",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "БЕСПЛАТНО! Выставка летом 2027: до $10 000 на продакшн + гонорар ~$5 000 + возможна резиденция.",
+    url: "https://500cappstreet.org", urlLabel: "500cappstreet.org",
+    igHint: "24 ноя, 13:52 МЕ (#388601)"
+  },
+  {
+    id: "d40", tab: "deadlines", date: "2026-12-31", dateLabel: "31 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "MMAD Artist Project Season 2 (до 100 000 бат)", city: "Бангкок, Таиланд", format: "Выставочный проект",
+    reqs: ["photos_hr", "pdf_portfolio", "proposal"],
+    conditions: "Выставочное пространство в крупной галерее Бангкока + финансирование до 100 000 бат (~$2 900).",
+    url: "", igHint: "24 ноя, 10:20 МЕ (#388565)"
+  },
+  {
+    id: "d41", tab: "deadlines", date: "2026-12-31", dateLabel: "31 дек 2026", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: true, seaReason: "Италия (Ливорно — приморский город!), тема «Происходит медленно» — морская серия отлично ложится.",
+    title: "Выставка «Accade lentamente» (Италия)", city: "Флоренция / Ливорно, Италия", format: "Современное искусство",
+    reqs: ["photos_hr", "cv", "statement"],
+    conditions: "Выставка в январе 2027. ⚠️ По фактчеку: Ливорно (23–29 янв), дедлайн возможно продлён до 9 янв.",
+    url: "", igHint: "25 ноя, 12:34 МЕ (#388898)"
+  },
+  {
+    id: "d42", tab: "deadlines", date: "2027-01-04", dateLabel: "4 янв 2027", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Fresh Eye Gallery — выставка «В мечтах»", city: "Международный / США", format: "Сюрреализм, фантазии, мечты",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Открытие выставки 28 янв 2027.",
+    url: "", igHint: "24 ноя, 09:47 МЕ (#388559)"
+  },
+  {
+    id: "d43", tab: "deadlines", date: "2027-01-07", dateLabel: "7 янв 2027", hot: false, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Bengaluru Art Weekend 2027 («В полном цвету»)", city: "Бангалор, Индия", format: "Любые техники",
+    reqs: ["photos_hr", "cv"],
+    conditions: "Тема «In Full Bloom». ⚠️ Требует проверки по официальным каналам.",
+    url: "", igHint: "23 ноя, 15:34 МЕ (#388458)"
+  },
+  {
+    id: "d44", tab: "deadlines", date: "2027-01-17", dateLabel: "17 янв 2027", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Open Call на выставочный сезон 2027–2028", city: "Международный", format: "Выставочные предложения",
+    reqs: ["photos_hr", "pdf_portfolio", "proposal", "cv"],
+    conditions: "Подача проектов для художников и кураторов на сезон 2027–2028.",
+    url: "", igHint: "23 ноя, 13:39 МЕ (#388424)"
+  },
+  {
+    id: "d45", tab: "deadlines", date: "2027-01-22", dateLabel: "22 янв 2027", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: true, seaReason: "Престижная премия в Австралии ($40 000+ призовой фонд, 1 место $15 000), принимают скульптуру и mixed media со всего мира!",
+    title: "Wyndham Art Prize 2027 (призы $40 000+)", city: "Мельбурн / Верриби, Австралия", format: "Живопись, скульптура, mixed media, инсталляция",
+    reqs: ["photos_hr", "statement", "cv", "entry_fee"],
+    conditions: "Международные заявки принимают! Свободная тема, 1-й приз $15 000. Выставка май–июль 2027.",
+    url: "https://www.wyndham.vic.gov.au/wyndham-art-prize", urlLabel: "wyndham.vic.gov.au",
+    igHint: "24 ноя, 13:51 МЕ (#388599)"
+  },
+  {
+    id: "d46", tab: "deadlines", date: "2027-01-31", dateLabel: "31 янв 2027", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Leamington Art in the Park 2027", city: "Лемингтон-Спа, Великобритания", format: "Арт-фестиваль (7–8 авг 2027)",
+    reqs: ["photos_hr", "cv"],
+    conditions: "Приём заявок откроется 8 января и закроется 31 января 2027.",
+    url: "", igHint: "23 ноя, 23:45 МЕ (#388540)"
+  },
+  // === НОВАЯ ПАЧКА ОТ 27 НОЯ 2026 (Чат-экспорт #388944..#389235) ===
+  {
+    id: "d48", tab: "deadlines", date: "2026-11-28", dateLabel: "28 ноя 2026", hot: true, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Портфолио-ревью Aizakhan Gallery", city: "Aizakhan Gallery (онлайн / просмотр 5 дек)", format: "Живопись, графика, текстиль",
+    reqs: ["photos_hr", "pdf_portfolio", "cv"],
+    conditions: "Просмотр портфолио 5 декабря. ⚠️ Уточнить напрямую у галереи.",
+    url: "", igHint: "25 ноя, 21:24 МЕ (#388997)"
+  },
+  {
+    id: "d49", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: false,
+    tags: ["all-media"], seaFit: true, seaReason: "Тема «Дом» в широком смысле (место, память, принадлежность) — можно подать до 3 работ в любой технике!",
+    title: "Women in Arts Magazine №2 — «Home / Дом» ($500)", city: "Международный печатный журнал", format: "Женщины и небинарные художники 18+, любые техники",
+    reqs: ["photos_hr", "statement", "cv", "entry_fee"],
+    conditions: "До 3 работ, взнос $35. Победитель получает $500 + 4-стр. разворот и интервью. Вопросы: info@womeninartsnetwork.com.",
+    url: "https://submit.womeninartsnetwork.com", urlLabel: "submit.womeninartsnetwork.com", igHint: "25 ноя 14:11 / 27 ноя 13:01 МЕ (#388946, #389233)"
+  },
+  {
+    id: "d51", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Коллективная книга ZONE (6-й выпуск)", city: "Печатное издание / Онлайн", format: "Визуальные художники",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Срочный приём в 6-ю коллективную книгу ZONE + публикация лучших работ в соцсетях (подача на сайте из поста).",
+    url: "", igHint: "27 ноя, 13:02 МЕ (#389235)"
+  },
+  {
+    id: "d52", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "UAL «FOR THE PLOT»", city: "Лондон, Великобритания (UAL)", format: "Все дисциплины (эксперимент, интуитивный замысел)",
+    reqs: ["photos_hr", "proposal"],
+    conditions: "Проверить в исходном посте, открыт ли приём для внешних художников (вне студентов/выпускников UAL).",
+    url: "", igHint: "25 ноя, 14:12 МЕ (#388947)"
+  },
+  {
+    id: "d53", tab: "deadlines", date: "2026-12-01", dateLabel: "1 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Studio 17 Residency 2027", city: "Ставангер, Норвегия", format: "Резиденция для дуэтов художников и коллабораций",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Поддержка и пространство для совместной работы в Норвегии (только дуэты/коллаборации).",
+    url: "", igHint: "25 ноя, 18:28 МЕ (#388980)"
+  },
+  {
+    id: "d54", tab: "deadlines", date: "2026-12-01", dateLabel: "1 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Zaman Museum — Грант «Современник / Замандаш» (200 000 ₽)", city: "Уфа, Россия", format: "Художники, кураторы, исследователи",
+    reqs: ["proposal", "budget", "cv", "pdf_portfolio"],
+    conditions: "2 гранта по 200 000 ₽ + кураторское сопровождение. География: Башкортостан, Татарстан, Поволжье, Урал или локальный исследовательский проект.",
+    url: "https://zaman.museum", urlLabel: "zaman.museum", igHint: "26 ноя, 12:22 МЕ (#389073)"
+  },
+  {
+    id: "d55", tab: "deadlines", date: "2026-12-02", dateLabel: "2 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "North Van Arts — Арт-аренда 2027", city: "Британская Колумбия, Канада", format: "Аренда работ в дома, офисы и на съёмки",
+    reqs: ["photos_hr", "cv"],
+    conditions: "Локальная программа (только для художников Британской Колумбии, Канада).",
+    url: "", igHint: "25 ноя, 14:18 МЕ (#388956)"
+  },
+  {
+    id: "d56", tab: "deadlines", date: "2026-12-04", dateLabel: "4 дек 2026", hot: true, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "🔥 ОГОНЬ! 6 резиденций в Европе на 12 мес. (до €25 000 + поездки), включая Белград, Загреб и Любляну! Черногория входит в Creative Europe!",
+    title: "EHIN Dirty Lab Residencies 2027 (до €25 000)", city: "Белград / Загреб / Любляна / Карлсруэ / Хихон / Брюссель", format: "Резиденция 12 мес. (искусство + наука + экология)",
+    reqs: ["proposal", "pdf_portfolio", "cv", "budget"],
+    conditions: "До €25 000 на проект + перелёт/жильё + выставка в ZKM Karlsruhe! Работа в команде (художник + учёный + эколог). Для резидентов ЕС и стран Creative Europe (Черногория подходит!).",
+    url: "", igHint: "26 ноя, 12:35 МЕ (#389074)"
+  },
+  {
+    id: "d57", tab: "deadlines", date: "2026-12-06", dateLabel: "6 дек 2026", hot: false, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Universal University — Выставка «Ночь десяти»", city: "Москва, Россия", format: "Разные медиа (жизнь, обновление, переход)",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Для студентов, выпускников и сотрудников UU. ⚠️ Не подтверждено в открытых источниках.",
+    url: "", igHint: "25 ноя, 14:52 МЕ (#388962)"
+  },
+  {
+    id: "d58", tab: "deadlines", date: "2026-12-09", dateLabel: "9 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Крупная международная биеннале BIENALSUR (продлённый дедлайн!) — можно подать сильный концептуальный проект (Морскую серию или артивизм).",
+    title: "BIENALSUR — Международный Open Call (продлён!)", city: "Международная биеннале (онлайн-подача)", format: "Современное искусство, любые медиа",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Продлённый дедлайн до 9 дек 2026. Подача онлайн на bienalsur.org (сверить точное время закрытия на сайте).",
+    url: "https://bienalsur.org", urlLabel: "bienalsur.org", igHint: "25 ноя, 14:14 МЕ (#388949)"
+  },
+  {
+    id: "d59", tab: "deadlines", date: "2026-12-10", dateLabel: "10 дек 2026", hot: false, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Галерея СкетчКультуры — Open Call (мини-выставки)", city: "Мастерская СкетчКультуры", format: "Скетч, графика, ручная печать, малые скульптурные формы",
+    reqs: ["photos_hr", "cv"],
+    conditions: "Участие бесплатное. ⚠️ Проверить актуальность дедлайна 10 декабря у проекта.",
+    url: "", igHint: "27 ноя, 12:33 МЕ (#389229)"
+  },
+  {
+    id: "d60", tab: "deadlines", date: "2026-12-11", dateLabel: "11 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Конкурс «100 Dreams» в Дубае ($10 000 × 100)", city: "Дубай, ОАЭ", format: "Медиапроекты и креативный бизнес (текст или видео-идея)",
+    reqs: ["proposal", "video_pitch"],
+    conditions: "100 победителей получат по $10 000 + перелёт/жильё в Дубае + лицензию компании в ОАЭ + 6-недельный акселератор.",
+    url: "https://www.1billionsummit.com/100dreams", urlLabel: "1billionsummit.com/100dreams", igHint: "26 ноя, 07:37 МЕ (#389056)"
+  },
+  {
+    id: "d61", tab: "deadlines", date: "2026-12-11", dateLabel: "11 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Ogden Arts Grant", city: "Огден, Юта, США", format: "Локальный грант для художников Огдена",
+    reqs: ["proposal", "budget"],
+    conditions: "Только для художников и организаций города Огден.",
+    url: "", igHint: "25 ноя, 14:17 МЕ (#388954)"
+  },
+  {
+    id: "d62", tab: "deadlines", date: "2026-12-12", dateLabel: "12 дек 2026", hot: false, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Выставка современного искусства «ГОЛОВА-НОГА»", city: "Санкт-Петербург, Россия", format: "Живопись, графика, скульптура, арт-объекты",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Выставка 2–10 янв 2027. ⚠️ Требуется проверка официальных каналов организатора.",
+    url: "", igHint: "25 ноя, 21:24 МЕ (#388994)"
+  },
+  {
+    id: "d63", tab: "deadlines", date: "2026-12-13", dateLabel: "13 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Open Call «Garden Edition»", city: "Международный Open Call", format: "Визуальное искусство",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Подтверждённый конкурс с дедлайном 13 декабря (101 Art Book: Garden Edition, взнос $21).",
+    url: "https://www.opencallforartists.com/listing/1502", urlLabel: "opencallforartists.com", igHint: "27 ноя, 12:11 МЕ (#389219)"
+  },
+  {
+    id: "d64", tab: "deadlines", date: "2026-12-14", dateLabel: "14 дек 2026", hot: false, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Новогодний арт-маркет «Процесс»", city: "Уточнить город", format: "Арт-маркет (26 декабря)",
+    reqs: ["photos_hr"],
+    conditions: "Участие бесплатное. ⚠️ Проверить локацию и детали у организатора.",
+    url: "", igHint: "25 ноя, 21:23 МЕ (#388990)"
+  },
+  {
+    id: "d65", tab: "deadlines", date: "2026-12-15", dateLabel: "15 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Бесплатная подача на фото и видео! У тебя уже есть классное сжатое видео с «Нырять» (Dive) — можно подать как видео-работу!",
+    title: "ArtAnkara Art Fair — Open Call (фото и видео, бесплатно)", city: "Анкара, Турция", format: "Экспериментальная фотография и видео",
+    reqs: ["photos_hr", "statement", "cv"],
+    conditions: "Международный конкурс без вступительных взносов! Работы должны подходить для широкой аудитории.",
+    url: "", igHint: "25 ноя, 14:09 МЕ (#388945)"
+  },
+  {
+    id: "d66", tab: "deadlines", date: "2026-12-15", dateLabel: "15 дек 2026", hot: false, verified: true, free: false,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "🌊 Северное побережье Сицилии (Туза, Италия)! Идеальная морская локация без Wi-Fi для глубокой работы над Морской серией.",
+    title: "OSN Summer Residency 2027 (Сицилия)", city: "Туза, Сицилия, Италия", format: "Летняя резиденция (жильё + студия 24/7, без Wi-Fi)",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal", "entry_fee"],
+    conditions: "Officina Stamperia del Notaio — приоритетный дедлайн 15 дек. Платная (~$2 000 за 3 недели).",
+    url: "", igHint: "25 ноя, 18:02 МЕ (#388974)"
+  },
+  {
+    id: "d67", tab: "deadlines", date: "2026-12-18", dateLabel: "18 дек 2026", hot: false, verified: true, free: false,
+    tags: ["photo"], seaFit: false,
+    title: "Black Eyes Gallery — Выставка «Цвет»", city: "Тусон, Аризона, США", format: "Только фотография",
+    reqs: ["photo_medium", "photos_hr", "entry_fee"],
+    conditions: "25 отобранных фото напечатают, оформят и выставят в галерее в Аризоне (взнос $40).",
+    url: "https://www.opencallforartists.com/listing/1525", urlLabel: "opencallforartists.com", igHint: "25 ноя, 18:28 МЕ (#388981)"
+  },
+  {
+    id: "d68", tab: "deadlines", date: "2026-12-18", dateLabel: "18 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Выставка антифашистских плакатов в Париже", city: "Париж, Франция", format: "Плакаты (тема антифашизма / жертв насилия правых)",
+    reqs: ["photos_hr"],
+    conditions: "Выставка 19 янв 2027 в Париже. Отправка файлов на posters19jan@proton.me. Отлично под направление артивизма!",
+    url: "mailto:posters19jan@proton.me", urlLabel: "posters19jan@proton.me", igHint: "26 ноя, 08:17 МЕ (#389058)"
+  },
+  {
+    id: "d69", tab: "deadlines", date: "2026-12-23", dateLabel: "23 дек 2026", hot: false, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Eleventen Studio — Open Call", city: "Eleventen Studio", format: "Визуальное искусство",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Дедлайн 23 дек, 11:59. ⚠️ Прямого подтверждения в открытых источниках нет — проверь пост.",
+    url: "", igHint: "27 ноя, 08:49 МЕ (#389185)"
+  },
+  {
+    id: "d70", tab: "deadlines", date: "2026-12-30", dateLabel: "30 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "🌊 ДЖЕКПОТ! Крит (Греция), постоянная уличная скульптурная инсталляция прямо у моря (Minos Palace)! Приз €15 000 + ПОЛНАЯ оплата производства и монтажа!",
+    title: "G. & A. Mamidakis Foundation Art Prize 2027 (€15 000 + продакшн)", city: "Агиос-Николаос, Крит, Греция", format: "Масштабная скульптурная / site-specific инсталляция на открытом воздухе",
+    reqs: ["proposal", "sketches", "budget", "pdf_portfolio", "cv"],
+    conditions: "Дедлайн 30 дек 23:59 EET. Бесплатно, художники 18+ со всего мира! €15 000 + производство, транспорт, монтаж + поездка на Крит.",
+    url: "https://gnamamidakisfoundation.org/", urlLabel: "gnamamidakisfoundation.org", igHint: "25 ноя, 21:24 МЕ (#388996)"
+  },
+  {
+    id: "d71", tab: "deadlines", date: "2027-01-03", dateLabel: "3 янв 2027", hot: false, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "A Space Gallery — Групповая выставка", city: "A Space Gallery", format: "Все медиа (взаимосвязанные системы будущего)",
+    reqs: ["photos_hr", "statement", "cv"],
+    conditions: "⚠️ Проверить актуальность и условия напрямую у галереи.",
+    url: "", igHint: "25 ноя, 18:30 МЕ (#388983)"
+  },
+  {
+    id: "d72", tab: "deadlines", date: "2027-01-03", dateLabel: "3 янв 2027", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "Весенняя арт-ярмарка в Чикаго (8–11 апр 2027)", city: "Чикаго, США", format: "Арт-ярмарка",
+    reqs: ["photos_hr", "cv", "entry_fee"],
+    conditions: "Набор художников на весеннюю ярмарку в Чикаго (8–11 апреля 2027).",
+    url: "", igHint: "27 ноя, 08:40 МЕ (#389184)"
+  },
+  {
+    id: "d73", tab: "deadlines", date: "2027-01-05", dateLabel: "5 янв 2027", hot: false, verified: false, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Artist Residency USA (студия + выставка)", city: "США", format: "Резиденция: студия, критика, помощь с грантами, выставка",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Уточнить конкретную организацию и условия финансирования в исходном посте.",
+    url: "", igHint: "27 ноя, 13:01 МЕ (#389234)"
+  },
+  {
+    id: "d74", tab: "deadlines", date: "2027-01-10", dateLabel: "10 янв 2027", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "48 Stunden Neukölln 2027 — «Soft Rituals»", city: "Берлин, Германия", format: "Все дисциплины (фестиваль 25–27 июн 2027)",
+    reqs: ["proposal", "pdf_portfolio", "cv"],
+    conditions: "На первом этапе подаётся только концепция проекта по теме «Soft Rituals» (оговорка по бюджету фестиваля).",
+    url: "https://48-stunden-neukoelln.de/", urlLabel: "48-stunden-neukoelln.de", igHint: "25 ноя, 14:23 МЕ (#388959)"
+  },
+  {
+    id: "d75", tab: "deadlines", date: "2027-01-15", dateLabel: "15 янв 2027", hot: false, verified: false, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Открытый конкурс «После темноты»", city: "Международный Open Call", format: "Разные направления (тема света как символа жизни и надежды)",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Приём 27 ноя – 15 янв 2027. ⚠️ Не подтверждено внешними источниками.",
+    url: "", igHint: "27 ноя, 06:34 МЕ (#389129)"
+  },
+  {
+    id: "d76", tab: "deadlines", date: "2027-01-17", dateLabel: "17 янв 2027", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Akiyoshidai International Art Village Fellowship 2027", city: "Ямагути, Япония", format: "Резиденция до 2 мес. (жильё + студия)",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal", "reference"],
+    conditions: "Важно: нужен внешний грант/финансирование или рекомендательное письмо от культурного фонда/институции.",
+    url: "https://aiav.jp/en/", urlLabel: "aiav.jp/en", igHint: "25 ноя, 21:23 МЕ (#388991)"
+  },
+  {
+    id: "d77", tab: "deadlines", date: "2027-01-20", dateLabel: "20 янв 2027", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "HUGE Gallery — Выставка в Париже (5–7 фев 2027)", city: "Париж, Франция", format: "Все медиа, физ. или диджитал",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "18 rue Lally Tollendal, Paris. Платно после отбора: цифровой показ от $67, физическое размещение от $202.",
+    url: "https://huge.gallery", urlLabel: "huge.gallery", igHint: "26 ноя, 18:27 МЕ (#389098)"
+  },
+  {
+    id: "d78", tab: "deadlines", date: "2027-01-23", dateLabel: "23 янв 2027", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "HUGE Gallery — Выставка в Лондоне (5–7 фев 2027)", city: "Лондон, Великобритания", format: "Все медиа, физ. или диджитал",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "The Factory, Shacklewell Lane, London E8. Платная модель участия после отбора (есть диджитал-формат).",
+    url: "https://huge.gallery", urlLabel: "huge.gallery", igHint: "27 ноя, 12:30 МЕ (#389228)"
+  },
+  {
+    id: "d79", tab: "deadlines", date: "2027-02-10", dateLabel: "10 фев 2027", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: true, seaReason: "Престижнейший мировой конкурс 2D-искусства без темы! Сюда идеально зайдут твои плоские морские панно/картины (mixed media)! Early bird £5 до 10 янв.",
+    title: "Jackson's Art Prize 2027 (31 приз, до £6 000 + £2 000)", city: "Великобритания / Международный", format: "2D-искусство (живопись, графика, mixed media; без 3D/фото/AI)",
+    reqs: ["photos_hr", "statement", "cv", "entry_fee"],
+    conditions: "31 приз (1-й приз £6 000 + £2 000 материалами). Early bird £5 до 10 янв, финал £6.50 до 10 фев (5 работ по цене 4).",
+    url: "https://www.jacksonsart.com/artprize", urlLabel: "jacksonsart.com/artprize", igHint: "25 ноя 14:21 и 18:02 МЕ (#388958, #388973)"
+  },
+  {
+    id: "d80", tab: "deadlines", date: "2027-02-14", dateLabel: "14 фев 2027", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "Beverly Hills Art Show (15–16 мая 2027)", city: "Беверли-Хиллз, США", format: "Открытое арт-шоу",
+    reqs: ["photos_hr", "cv", "entry_fee"],
+    conditions: "Престижное арт-шоу города Беверли-Хиллз (15–16 мая 2027). Подробности на сайте организатора.",
+    url: "", igHint: "25 ноя, 14:13 МЕ (#388948)"
+  },
+  // === С САЙТА OPENCALLFORARTISTS.COM (27 НОЯ 2026) ===
+  {
+    id: "d81", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Бесплатная онлайн/3D-выставка от Kunstmatrix (Берлин) — никуда слать работу не надо, можно подать «Нырять» или панно прямо сегодня!",
+    title: "COLOURFUL SHAPES — Kunstmatrix (онлайн, бесплатно)", city: "Берлин, Германия / Онлайн", format: "Международная онлайн-выставка (3D-галерея)",
+    reqs: ["photos_hr", "statement", "cv"],
+    conditions: "Free Entry! Международный опен-колл для художников и кураторов от платформы Kunstmatrix.",
+    url: "https://www.opencallforartists.com/listing/1447", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1447)"
+  },
+  {
+    id: "d82", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "Валенсия (Средиземное море!) — бесплатная подача на летнюю резиденцию 2027!",
+    title: "Archival Residency — Summer 2027 (Валенсия)", city: "Валенсия, Испания", format: "Летняя арт-резиденция",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Международная летняя резиденция в Валенсии.",
+    url: "https://www.opencallforartists.com/listing/1445", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1445)"
+  },
+  {
+    id: "d83", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: false,
+    tags: ["all-media"], seaFit: true, seaReason: "Тема «Искусство природы и пейзажи» (онлайн 3D-галерея) — морская серия зайдёт напрямую!",
+    title: "Birds & the Art of Nature (онлайн 3D-галерея)", city: "Онлайн (Нью-Йорк, 3D-галерея)", format: "Живопись, графика, пейзаж, природа",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Взнос $12. Виртуальная 3D-галерея и публикация в каталоге.",
+    url: "https://www.opencallforartists.com/listing/1453", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1453)"
+  },
+  {
+    id: "d84", tab: "deadlines", date: "2026-12-07", dateLabel: "7 дек 2026", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "BBA Artist Prize (Берлин)", city: "Берлин, Германия", format: "Современное искусство (все медиа)",
+    reqs: ["photos_hr", "statement", "cv", "entry_fee"],
+    conditions: "Известная международная берлинская арт-премия (взнос $39).",
+    url: "https://www.opencallforartists.com/listing/1503", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1503)"
+  },
+  {
+    id: "d85", tab: "deadlines", date: "2026-12-15", dateLabel: "15 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "SomoS Arts Residency — 1-я пол. 2027", city: "Берлин, Германия", format: "Арт-резиденция (студия и исследования)",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Резиденция в Берлине на первую половину 2027 года.",
+    url: "https://www.opencallforartists.com/listing/1473", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1473)"
+  },
+  {
+    id: "d86", tab: "deadlines", date: "2026-12-15", dateLabel: "15 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Figurative Art & Portrait — Virtual Exhibition", city: "Онлайн (виртуальная выставка)", format: "Фигуратив и портрет",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Free Entry! Бесплатная подача на международную виртуальную выставку.",
+    url: "https://www.opencallforartists.com/listing/1513", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1513)"
+  },
+  {
+    id: "d87", tab: "deadlines", date: "2026-12-31", dateLabel: "31 дек 2026", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: true, seaReason: "Флоренция (Palazzo Bellini), тема «время, память и постепенные изменения» — смола, фиксирующая момент, попадает в яблочко!",
+    title: "Accade lentamente — 4th Contemporary Art Exchange", city: "Флоренция, Италия (Palazzo Bellini)", format: "Живопись, скульптура, инсталляции, mixed media",
+    reqs: ["photos_hr", "statement", "cv", "entry_fee"],
+    conditions: "Выставка 14–18 янв 2027 во Флоренции (взнос $35). Тема: время, память, перемены.",
+    url: "https://www.opencallforartists.com/listing/1521", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1521)"
+  },
+  {
+    id: "d88", tab: "deadlines", date: "2027-01-07", dateLabel: "7 янв 2027", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Венеция! Тема стекла и оптических отражений (бесплатная подача) — стоит проверить, берут ли смолу/смешанные техники.",
+    title: "CONTEMPORARY GLASS REVERBERS (Венеция)", city: "Венеция, Италия", format: "Стекло / прозрачность / смешанные техники (проверить)",
+    reqs: ["photos_hr", "statement", "cv"],
+    conditions: "Free Entry! Проверить в описании, принимают ли работы со смолой.",
+    url: "https://www.opencallforartists.com/listing/1460", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1460)"
+  },
+  {
+    id: "d89", tab: "deadlines", date: "2027-03-31", dateLabel: "31 мар 2027", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Nomadic Residency in Mongolia — A Journey through Time and Space", city: "Улан-Батор, Монголия", format: "Кочевая резиденция для художников и кураторов",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Международная кочевая арт-резиденция в Монголии.",
+    url: "https://www.opencallforartists.com/listing/1415", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1415)"
+  },
+  {
+    id: "d90", tab: "deadlines", date: "2027-04-30", dateLabel: "30 апр 2027", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "Юг Франции (Сиран), весна–лето 2027, бесплатная подача!",
+    title: "Spring / Summer Artists Residency — Юг Франции", city: "Сиран, Юг Франции", format: "Резиденция для художников, писателей и музыкантов",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Весенне-летняя резиденция на юге Франции.",
+    url: "https://www.opencallforartists.com/listing/1517", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1517)"
+  },
+  // === ОСТАТОК С OPENCALLFORARTISTS.COM (ПОЛНАЯ ПРОКРУТКА, 27 НОЯ 2026) ===
+  {
+    id: "d91", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Онлайн-выставка «FROZEN PERSPECTIVES» (Coral Bridge Gallery + Artsper) — идеально под «Февраль 22-го» и «Нырять»!",
+    title: "FROZEN PERSPECTIVES — Coral Bridge Gallery (онлайн + Artsper)", city: "Онлайн (международная)", format: "Живопись, скульптура, фото, диджитал (до 2 работ, без AI)",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Подача бесплатная; при отборе оргвзнос $50 (выкладка на Artsper + 3D-галерея). ⚠️ Работы НЕ должны были ранее выставляться или выигрывать призы! Сайт: coralbridge-gallery.us.",
+    url: "https://docs.google.com/forms/d/e/1FAIpQLSel0dBwVFIDOwldjIIwf0iZQ_bsyzhkNOPnivVkBqNIdlONZQ/viewform?usp=publish-editor", urlLabel: "Google-форма подачи", igHint: "coralbridge-gallery.us / OCFA #1492"
+  },
+  {
+    id: "d92", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "CONNECTING — Групповая выставка в Берлине", city: "Берлин, Германия", format: "Выставочные проекты / групповая выставка",
+    reqs: ["photos_hr", "proposal", "cv"],
+    conditions: "Free Entry! Приём заявок на групповую выставку в Берлине.",
+    url: "https://www.opencallforartists.com/listing/1499", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1499)"
+  },
+  {
+    id: "d93", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "ArtXchange Open Call — Contemporary Artists", city: "Нью-Йорк, США", format: "Современное искусство",
+    reqs: ["photos_hr", "statement", "cv"],
+    conditions: "Free Entry! Международный опен-колл для современных художников.",
+    url: "https://www.opencallforartists.com/listing/1477", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1477)"
+  },
+  {
+    id: "d94", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "Marni Jenkins Visual Art Prize (женщины/небинарные)", city: "Корваллис, США", format: "Визуальное искусство (женщины и небинарные художники)",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Международная премия, взнос $15.",
+    url: "https://www.opencallforartists.com/listing/1483", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1483)"
+  },
+  {
+    id: "d95", tab: "deadlines", date: "2026-11-30", dateLabel: "30 ноя 2026", hot: true, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Off Tropics Artist-in-Residence (Чиангмай)", city: "Чиангмай, Таиланд", format: "Резиденция весна–лето 2027",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Международная резиденция в Таиланде.",
+    url: "https://www.opencallforartists.com/listing/1404", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1404)"
+  },
+  {
+    id: "d97", tab: "deadlines", date: "2026-12-01", dateLabel: "1 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "BRIGHT CHRISTMAS — Clover Gallery (онлайн EU)", city: "Онлайн, ЕС", format: "Онлайн-выставка",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Free Entry! Бесплатная подача на онлайн-выставку в Clover Gallery.",
+    url: "https://www.opencallforartists.com/listing/1493", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1493)"
+  },
+  {
+    id: "d98", tab: "deadlines", date: "2026-12-01", dateLabel: "1 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Тема «Пограничные состояния между явью и сном» — идеально под эмоции в моменте и «Нырять» / «Deep Rest»!",
+    title: "Liminalities: Between Living and Dreaming", city: "Помпано-Бич, США", format: "Международный опен-колл (все медиа)",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Free Entry! Тема пограничных состояний между жизнью и сном.",
+    url: "https://www.opencallforartists.com/listing/1495", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1495)"
+  },
+  {
+    id: "d99", tab: "deadlines", date: "2026-12-05", dateLabel: "5 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "ONE WORLD RESIDENCY — KIAR India", city: "Бхубанешвар, Индия", format: "Международная арт-резиденция",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Резиденция в Индии.",
+    url: "https://www.opencallforartists.com/listing/1476", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1476)"
+  },
+  {
+    id: "d100", tab: "deadlines", date: "2026-12-06", dateLabel: "6 дек 2026", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: true, seaReason: "Премия про МАТЕРИАЛ И ФАКТУРУ — смола + скульптурный рельеф сюда попадают на 100%!",
+    title: "MATERIAL WORKS ART AWARD 2026", city: "Чикаго, США", format: "Современное искусство (фокус на материале)",
+    reqs: ["photos_hr", "statement", "cv", "entry_fee"],
+    conditions: "Международная премия (взнос $40).",
+    url: "https://www.opencallforartists.com/listing/1269", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1269)"
+  },
+  {
+    id: "d101", tab: "deadlines", date: "2026-12-06", dateLabel: "6 дек 2026", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "Passages — Международная выставка (Нью-Йорк)", city: "Нью-Йорк, США", format: "Визуальное искусство",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Международный опен-колл (взнос $39).",
+    url: "https://www.opencallforartists.com/listing/1434", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1434)"
+  },
+  {
+    id: "d102", tab: "deadlines", date: "2026-12-07", dateLabel: "7 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "G.A.S. International Research & Creative Residency 2027–28", city: "Лагос, Нигерия", format: "Исследовательская арт-резиденция",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Международная резиденция 2027–28.",
+    url: "https://www.opencallforartists.com/listing/1421", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1421)"
+  },
+  {
+    id: "d103", tab: "deadlines", date: "2026-12-10", dateLabel: "10 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Being Human & Gran Finale 26 (Сан-Паулу)", city: "Сан-Паулу, Бразилия", format: "Два международных опен-колла",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Free Entry! Бесплатная подача (listing/1528 и listing/1527).",
+    url: "https://www.opencallforartists.com/listing/1528", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1528, #1527)"
+  },
+  {
+    id: "d104", tab: "deadlines", date: "2026-12-10", dateLabel: "10 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Abandoned Buildings — Blank Wall Gallery", city: "Афины, Греция", format: "Международная выставка (проверить медиум)",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Free Entry! Опен-колл Blank Wall Gallery в Афинах.",
+    url: "https://www.opencallforartists.com/listing/1508", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1508)"
+  },
+  {
+    id: "d105", tab: "deadlines", date: "2026-12-11", dateLabel: "11 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Hybrid Intelligence and Living Systems", city: "Международный (разные города)", format: "Искусство, наука и живые системы",
+    reqs: ["proposal", "pdf_portfolio", "cv"],
+    conditions: "Free Entry! Междисциплинарный опен-колл.",
+    url: "https://www.opencallforartists.com/listing/1523", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1523)"
+  },
+  {
+    id: "d106", tab: "deadlines", date: "2026-12-11", dateLabel: "11 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Тема «Love is all» — твоя метафора влюблённости и погружения в «Нырять» (Dive) зайдёт прямо в тему!",
+    title: "Love is all (Богота)", city: "Богота, Колумбия", format: "Международный опен-колл",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Free Entry! Бесплатная подача.",
+    url: "https://www.opencallforartists.com/listing/1490", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1490)"
+  },
+  {
+    id: "d107", tab: "deadlines", date: "2026-12-11", dateLabel: "11 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Open Residency 2027 — San Miguel de Allende", city: "Сан-Мигель-де-Альенде, Мексика", format: "Резиденция для художников и писателей",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Международная резиденция в Мексике.",
+    url: "https://www.opencallforartists.com/listing/1457", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1457)"
+  },
+  {
+    id: "d108", tab: "deadlines", date: "2026-12-14", dateLabel: "14 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Fibre Gallery — Open Call for Proposals 2027", city: "Крайстчёрч, Новая Зеландия", format: "Выставочные проекты 2027",
+    reqs: ["proposal", "pdf_portfolio", "cv"],
+    conditions: "Free Entry! Подача проектных предложений на 2027 год.",
+    url: "https://www.opencallforartists.com/listing/1524", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1524)"
+  },
+  {
+    id: "d109", tab: "deadlines", date: "2026-12-15", dateLabel: "15 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Бесплатное онлайн-интервью с художником — отличный PR для Морской серии и сайта!",
+    title: "Artist Interview With ArtVanguard (онлайн, бесплатно)", city: "Нью-Йорк, США / Онлайн", format: "Интервью с художником",
+    reqs: ["photos_hr", "statement", "cv"],
+    conditions: "Free Entry! Бесплатная подача на публикацию-интервью.",
+    url: "https://www.opencallforartists.com/listing/1514", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1514)"
+  },
+  {
+    id: "d110", tab: "deadlines", date: "2026-12-15", dateLabel: "15 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "Побережье Валенсии (Альборайя, Испания) — бесплатная подача на резиденцию!",
+    title: "Live/Work Art Residency — Альборайя / Валенсия", city: "Альборайя (Валенсия), Испания", format: "Арт-резиденция (искусство, анимация, звук)",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Резиденция у моря под Валенсией.",
+    url: "https://www.opencallforartists.com/listing/1407", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1407)"
+  },
+  {
+    id: "d111", tab: "deadlines", date: "2026-12-15", dateLabel: "15 дек 2026", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "AAP Magazine 63 COLORS (публикация + приз)", city: "Лос-Анджелес, США (журнал)", format: "Публикация в журнале + денежный приз",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Взнос $35 (проверить, принимают ли не-фото).",
+    url: "https://www.opencallforartists.com/listing/1498", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1498)"
+  },
+  {
+    id: "d112", tab: "deadlines", date: "2026-12-16", dateLabel: "16 дек 2026", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "In the Air — Международная выставка", city: "Бостон, США", format: "Визуальное искусство",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Международный опен-колл (взнос $20).",
+    url: "https://www.opencallforartists.com/listing/1507", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1507)"
+  },
+  {
+    id: "d113", tab: "deadlines", date: "2026-12-18", dateLabel: "18 дек 2026", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "rot: bodies in transit", city: "Хадсон, США", format: "Международный опен-колл",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Осенне-зимний опен-колл (взнос $30).",
+    url: "https://www.opencallforartists.com/listing/1464", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1464)"
+  },
+  {
+    id: "d114", tab: "deadlines", date: "2026-12-31", dateLabel: "31 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "🌊 Остров КРИТ (Греция) — тема «Время и пространство» + бесплатная подача! Идеально под Морскую серию!",
+    title: "Time and Space at Event Horizon Crete 2027", city: "Ласити, Крит, Греция", format: "Международный проект / резиденция на Крите",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Бесплатная подача, тема времени и пространства.",
+    url: "https://www.opencallforartists.com/listing/1497", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1497)"
+  },
+  {
+    id: "d115", tab: "deadlines", date: "2026-12-31", dateLabel: "31 дек 2026", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Chateau d'Orquevaux Artists & Writers Residency", city: "Оркево, Франция", format: "Легендарная резиденция в замке во Франции",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Без взноса за подачу (бывают гранты/стипендии).",
+    url: "https://www.opencallforartists.com/listing/1176", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1176)"
+  },
+  {
+    id: "d116", tab: "deadlines", date: "2026-12-31", dateLabel: "31 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Made with Heart — Free International Art Call", city: "Санта-Мария, США", format: "Международный опен-колл",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Free Entry! Бесплатная подача.",
+    url: "https://www.opencallforartists.com/listing/1491", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1491)"
+  },
+  {
+    id: "d117", tab: "deadlines", date: "2026-12-31", dateLabel: "31 дек 2026", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "FutureTense Awards 4th Edition", city: "Гонконг", format: "Международная арт-премия",
+    reqs: ["photos_hr", "statement", "cv"],
+    conditions: "Free Entry! 4-й выпуск премии FutureTense Awards.",
+    url: "https://www.opencallforartists.com/listing/1475", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1475)"
+  },
+  {
+    id: "d118", tab: "deadlines", date: "2026-12-31", dateLabel: "31 дек 2026", hot: false, verified: true, free: false,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "The New Symposium — Форум и резиденция (Словения + онлайн)", city: "Блед, Словения + Онлайн", format: "Международный форум и резиденция",
+    reqs: ["photos_hr", "proposal", "cv", "entry_fee"],
+    conditions: "Блед (Словения — рядом с Черногорией!) + онлайн-участие. Взнос $100 (есть второй дедлайн 15 янв).",
+    url: "https://www.opencallforartists.com/listing/941", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#941, #916)"
+  },
+  {
+    id: "d119", tab: "deadlines", date: "2027-01-01", dateLabel: "1 янв 2027", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "Permanents Open-Call (Япония)", city: "Сироиси / Дзао, Япония", format: "Опен-колл",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Free Entry! Бесплатная подача.",
+    url: "https://www.opencallforartists.com/listing/1509", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1509)"
+  },
+  {
+    id: "d120", tab: "deadlines", date: "2027-01-13", dateLabel: "13 янв 2027", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Summer Residency / Residência Verãozão", city: "Бразилия", format: "Международная арт-резиденция",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Летняя резиденция в Бразилии.",
+    url: "https://www.opencallforartists.com/listing/1394", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1394)"
+  },
+  {
+    id: "d121", tab: "deadlines", date: "2027-01-18", dateLabel: "18 янв 2027", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "Венсен (пригород Парижа), бесплатная подача, тема «Миражи и мгновения» — прямо про застывшие в смоле моменты!",
+    title: "Mirages & instantanés — Выставка под Парижем", city: "Венсен (Париж), Франция", format: "Выставка 3 фев – 3 мар 2027",
+    reqs: ["photos_hr", "statement", "cv"],
+    conditions: "Free Entry! Бесплатная подача на выставку под Парижем.",
+    url: "https://www.opencallforartists.com/listing/1532", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1532)"
+  },
+  {
+    id: "d122", tab: "deadlines", date: "2027-01-18", dateLabel: "18 янв 2027", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Helene Wurlitzer Foundation — Artist Residency 2028", city: "Таос, Нью-Мексико, США", format: "Престижная бесплатная арт-резиденция",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Одна из старейших и самых уважаемых резиденций США.",
+    url: "https://www.opencallforartists.com/listing/1393", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1393)"
+  },
+  {
+    id: "d123", tab: "deadlines", date: "2027-02-15", dateLabel: "15 фев 2027", hot: false, verified: true, free: false,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "THE BLANC Artist Residency 2027–2028", city: "Нью-Йорк, США", format: "Арт-резиденция в Нью-Йорке",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal", "entry_fee"],
+    conditions: "Международная резиденция в Нью-Йорке (взнос $25).",
+    url: "https://www.opencallforartists.com/listing/1530", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1530)"
+  },
+  {
+    id: "d124", tab: "deadlines", date: "2027-02-20", dateLabel: "20 фев 2027", hot: false, verified: true, free: false,
+    tags: ["all-media"], seaFit: false,
+    title: "Point of Entry — Международная выставка", city: "Фуллертон, США", format: "Визуальное искусство",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Международный опен-колл (взнос $30).",
+    url: "https://www.opencallforartists.com/listing/1389", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1389)"
+  },
+  {
+    id: "d125", tab: "deadlines", date: "2027-02-28", dateLabel: "28 фев 2027", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "ACENTRICSPACE Artist Residency 2027", city: "Шанхай, Китай", format: "Весенне-летняя резиденция",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Бесплатная подача.",
+    url: "https://www.opencallforartists.com/listing/1496", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1496)"
+  },
+  {
+    id: "d126", tab: "deadlines", date: "2027-03-01", dateLabel: "1 мар 2027", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "📍 СЕРБИЯ (Самош) — прямо под боком у Черногории! Бесплатная подача на резиденцию!",
+    title: "Ivica Sveta Residency Open Call (СЕРБИЯ)", city: "Самош, Сербия", format: "Международная арт-резиденция",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Резиденция в Сербии — удобно добираться из Бара.",
+    url: "https://www.opencallforartists.com/listing/1529", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1529)"
+  },
+  {
+    id: "d127", tab: "deadlines", date: "2027-03-14", dateLabel: "14 мар 2027", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: false,
+    title: "2027 Multidisciplinary Call for Artists & Projects", city: "Тондела, Португалия", format: "Мультидисциплинарные проекты",
+    reqs: ["proposal", "pdf_portfolio", "cv"],
+    conditions: "Free Entry! Бесплатная подача в Португалии.",
+    url: "https://www.opencallforartists.com/listing/1458", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1458)"
+  },
+  {
+    id: "d128", tab: "deadlines", date: "2027-04-18", dateLabel: "18 апр 2027", hot: false, verified: true, free: true,
+    tags: ["all-media"], seaFit: true, seaReason: "🌊 ВЕНЕЦИЯ — AQUARIA Cultural Hub! Название само просит твою Морскую серию, ещё и бесплатно!",
+    title: "AQUARIA CULTURAL HUB — Events Programme (Венеция)", city: "Венеция, Италия", format: "Культурная программа / выставки и события",
+    reqs: ["photos_hr", "proposal", "cv"],
+    conditions: "Free Entry! Программа в Венеции (1 ноя 2026 – 18 апр 2027).",
+    url: "https://www.opencallforartists.com/listing/1356", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1356)"
+  },
+  {
+    id: "d129", tab: "deadlines", date: "2027-04-30", dateLabel: "30 апр 2027", hot: false, verified: true, free: false,
+    tags: ["residency", "all-media"], seaFit: true, seaReason: "Прибрежный город Ако на Внутреннем Японском море (Salt Road Studio) — атмосферная морская резиденция!",
+    title: "Seto Art Residency at Salt Road Studio", city: "Ако, Япония", format: "Арт-резиденция",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal", "entry_fee"],
+    conditions: "Взнос за подачу $25.",
+    url: "https://www.opencallforartists.com/listing/1405", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1405)"
+  },
+  {
+    id: "d130", tab: "deadlines", date: "2027-05-01", dateLabel: "1 мая 2027", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Artist/Writer in Residence at Kindred CRAFT", city: "Флетчер, США", format: "Резиденция (искусство и ремесло)",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Резиденция с фокусом на craft и визуальное искусство.",
+    url: "https://www.opencallforartists.com/listing/1268", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1268)"
+  },
+  {
+    id: "d131", tab: "deadlines", date: "2027-06-30", dateLabel: "30 июн 2027", hot: false, verified: true, free: false,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "Luxor Eclipse Residency 2027", city: "Луксор, Египет", format: "Арт-резиденция к солнечному затмению",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal", "entry_fee"],
+    conditions: "Взнос $11.",
+    url: "https://www.opencallforartists.com/listing/1118", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1118)"
+  },
+  {
+    id: "d132", tab: "deadlines", date: "2027-07-01", dateLabel: "1 июл 2027", hot: false, verified: true, free: true,
+    tags: ["residency", "all-media"], seaFit: false,
+    title: "POSADA DE LA LUZ — Creative Residencies", city: "Торральба-де-Рибота, Испания", format: "Творческие резиденции",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Free Entry! Бесплатная подача в Испании.",
+    url: "https://www.opencallforartists.com/listing/1478", urlLabel: "opencallforartists.com", igHint: "opencallforartists.com (#1478)"
+  }
+];
+
+const NODATE = [
+  {
+    id: "n1", tab: "nodate", dateLabel: "Выставка: 2–6 дек 2026", hot: true, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "IAAF Istanbul Art & Antique Fair", city: "Стамбул, Турция", format: "Ярмарка (можно без присутствия)",
+    reqs: ["photos_hr", "entry_fee"],
+    conditions: "«2 места по цене одного», доставка и стенд включены. Платное участие, крайне срочно!",
+    url: "", igHint: "23 ноя, 03:03 (#388351)"
+  },
+  {
+    id: "n2", tab: "nodate", dateLabel: "Ярмарка: 5–6 дек 2026", hot: true, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "«Баской маркет» на Дизайн заводе", city: "Москва, Россия", format: "Арт-объекты, декор, украшения",
+    reqs: ["photos_hr", "entry_fee"],
+    conditions: "На афише 5–6 дек. Подача: коммент «БАСКОЙ» под постом.",
+    url: "", igHint: "22 ноя, 23:24 (#388308)"
+  },
+  {
+    id: "n3", tab: "nodate", dateLabel: "Выставка: 11–23 дек 2026", hot: true, verified: false, free: false, tags: ["all-media"], seaFit: false,
+    title: "Выставка-продажа современного искусства", city: "Барселона, Испания", format: "Работы до 50×50 см",
+    reqs: ["photos_hr", "entry_fee"],
+    conditions: "⚠️ Проверить первоисточник и условия участия.",
+    url: "", igHint: "22 ноя, 17:27 (#388216)"
+  },
+  {
+    id: "n4", tab: "nodate", dateLabel: "Выставка: 15 дек – 15 мар", hot: false, verified: true, free: true, tags: ["all-media"],
+    seaFit: true, seaReason: "Гоа, океан, открытая тема «Come as you are...» — морская серия впишется атмосферно на 100%!",
+    title: "Выставка Artjuna & Mojigao 2026–27", city: "Гоа, Индия", format: "Любой уровень мастерства",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Подача по ссылке в био аккаунта Artjuna / Mojigao.",
+    url: "", igHint: "22 ноя, 18:18 (#388248)"
+  },
+  {
+    id: "n5", tab: "nodate", dateLabel: "Выставка: 15–23 янв 2027", hot: false, verified: false, free: false, tags: ["all-media"],
+    seaFit: true, seaReason: "Неаполь (Средиземное море!) — можно подать новую картину, если формат/условия устроят.",
+    title: "Spazio 57 Art Gallery — «Too Much Is Never Enough»", city: "Неаполь, Италия", format: "Современное искусство",
+    reqs: ["photos_hr", "cv", "entry_fee"],
+    conditions: "Via Chiatamone 57, Napoli. ⚠️ Уточнить напрямую в галерее.",
+    url: "", igHint: "22 ноя, 23:24 (#388307)"
+  },
+  {
+    id: "n6", tab: "nodate", dateLabel: "Фестиваль: 22–24 янв 2027", hot: false, verified: false, free: true, tags: ["all-media"], seaFit: false,
+    title: "SPLASH – Festival of Expression", city: "Мумбаи, Индия", format: "Живопись (paints and brushes)",
+    reqs: ["photos_hr", "cv"],
+    conditions: "Заявки на email: talent.khj@gmail.com (⚠️ перепроверить).",
+    url: "mailto:talent.khj@gmail.com", urlLabel: "Написать email", igHint: "22 ноя, 22:37 (#388280)"
+  },
+  {
+    id: "n7", tab: "nodate", dateLabel: "Выставка: 26 фев – 1 мар", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "THE HOLY — Tokyo Open Call", city: "Токио, Япония", format: "Любой медиум",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Коммент APPLY под постом (обычно платный оргвзнос после отбора).",
+    url: "", igHint: "23 ноя, 00:53 (#388325)"
+  },
+  {
+    id: "n8", tab: "nodate", dateLabel: "Выставка: 5–7 мар 2027", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "HUGE Gallery — Tokyo Open Call", city: "Токио, Япония", format: "Живопись, фото, диджитал, mixed media",
+    reqs: ["photos_hr", "entry_fee"],
+    conditions: "Design Festa Gallery Harajuku WEST. Платное участие.",
+    url: "", igHint: "23 ноя, 00:48 (#388319)"
+  },
+  {
+    id: "n9", tab: "nodate", dateLabel: "Выставка: 12–14 мар 2027", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "Arrival Gallery — Нью-Йорк", city: "Нью-Йорк, США", format: "Любые техники",
+    reqs: ["photos_hr", "statement", "cv", "entry_fee"],
+    conditions: "Платное участие после отбора. Коммент NEW YORK или через сайт.",
+    url: "https://www.arrivalgallery.com", urlLabel: "arrivalgallery.com", igHint: "23 ноя, 03:32 (#388363)"
+  },
+  {
+    id: "n10", tab: "nodate", dateLabel: "Форум: 1–4 апр 2027", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "World Impact Forum 2027", city: "Порту, Португалия", format: "Международный форум (16–48 лет)",
+    reqs: ["cv", "entry_fee"],
+    conditions: "Есть финансируемые квоты, но предусмотрен регистрационный сбор.",
+    url: "https://www.thegiic.org", urlLabel: "thegiic.org", igHint: "23 ноя, 03:35 (#388366)"
+  },
+  {
+    id: "n11", tab: "nodate", dateLabel: "Выставка: 7–11 апр 2027", hot: false, verified: false, free: false, tags: ["all-media"], seaFit: false,
+    title: "Art Expo Dubai (Plogix Art Group)", city: "Дубай, ОАЭ", format: "Выставка-ярмарка",
+    reqs: ["photos_hr", "entry_fee"],
+    conditions: "⚠️ Даты совпадают с Art Dubai — проверить репутацию Plogix перед оплатой!",
+    url: "https://dubaiartexpo.com", urlLabel: "dubaiartexpo.com", igHint: "22 ноя, 23:28 (#388311)"
+  },
+  {
+    id: "n12", tab: "nodate", dateLabel: "Выставка: 8–11 апр 2027", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "ArtExpo New York 2027 (через MIDO Gallery)", city: "Нью-Йорк, США", format: "Арт-ярмарка",
+    reqs: ["photos_hr", "entry_fee"],
+    conditions: "Коммерческий вход через галерею-посредника (DM в MIDO Gallery).",
+    url: "", igHint: "23 ноя, 00:48 (#388318)"
+  },
+  {
+    id: "n13", tab: "nodate", dateLabel: "Уточнить дедлайн (2027)", hot: false, verified: true, free: true, tags: ["all-media"], seaFit: false,
+    title: "Галерея VI PER — Open Call (до €6 000)", city: "Прага, Чехия", format: "Выставочные проекты (арт, архитектура, дизайн)",
+    reqs: ["proposal", "sketches", "budget", "pdf_portfolio", "cv"],
+    conditions: "Финансирование до €6 000 на реализацию выставки в Праге.",
+    url: "https://www.vipergallery.org", urlLabel: "vipergallery.org", igHint: "23 ноя, 00:47 (#388317)"
+  },
+  {
+    id: "n14", tab: "nodate", dateLabel: "Уточнить дедлайн (2027)", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "Green & Stone — «Works on Paper 2027»", city: "Лондон, Великобритания", format: "Работы на бумаге (акварель, рисунок, коллаж)",
+    reqs: ["photos_hr", "entry_fee"],
+    conditions: "Подтверждённый конкурс к 100-летию галереи в Челси.",
+    url: "https://thegalleryatgreenandstone.com", urlLabel: "Сайт галереи", igHint: "23 ноя, 02:28 (#388336)"
+  },
+  {
+    id: "n15", tab: "nodate", dateLabel: "Уточнить дедлайн (2027)", hot: false, verified: true, free: true, tags: ["photo"], seaFit: false,
+    title: "PHODAR Biennial 2027 (€2 000)", city: "София, Болгария", format: "Серия фотографий",
+    reqs: ["photo_medium", "photos_hr", "proposal"],
+    conditions: "Тема «Следы остаются». Приз €2 000 + выставка.",
+    url: "https://phodar.net", urlLabel: "phodar.net", igHint: "23 ноя, 02:28 (#388337)"
+  },
+  {
+    id: "n16", tab: "nodate", dateLabel: "Уточнить цикл", hot: false, verified: true, free: true, tags: ["all-media"], seaFit: false,
+    title: "Future Generation Art Prize ($100 000)", city: "Международная премия", format: "Молодые художники",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "statement"],
+    conditions: "Премия PinchukArtCentre с главным призом $100 000.",
+    url: "https://futuregenerationartprize.org", urlLabel: "Сайт премии", igHint: "23 ноя, 02:35 (#388342)"
+  },
+  {
+    id: "n17", tab: "nodate", dateLabel: "Уточнить дедлайн (2027)", hot: false, verified: true, free: true, tags: ["all-media"], seaFit: false,
+    title: "Shrimati Chandrikaben Shukla Prashasti 2027", city: "Индия (Hina Bhatt Art Foundation)", format: "Визуальное искусство",
+    reqs: ["photos_hr", "cv", "statement"],
+    conditions: "Тема: Beyond Tomorrow. Призы ₹100k / ₹50k + 2 персональные выставки.",
+    url: "", igHint: "23 ноя, 02:36 (#388343)"
+  },
+  {
+    id: "n18", tab: "nodate", dateLabel: "Открыт (2026)", hot: false, verified: true, free: true, tags: ["all-media"],
+    seaFit: true, seaReason: "Онлайн-выставка для женщин-художниц, подача бесплатная — можно сразу подать новую картину!",
+    title: "Галерея №35 — «All Woman 2026»", city: "Онлайн", format: "Любые визуальные жанры (для женщин-художниц)",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Подача бесплатная, оплата только в случае отбора.",
+    url: "", igHint: "22 ноя, 17:28 (#388221)"
+  },
+  {
+    id: "n22", tab: "nodate", dateLabel: "На 2027 год", hot: false, verified: false, free: true, tags: ["all-media"], seaFit: false,
+    title: "12 Cover Artists for 2027 (€150)", city: "Онлайн / печать", format: "Обложки (начинающие художники)",
+    reqs: ["photos_hr", "cv"],
+    conditions: "Гонорар €150, права остаются у художника. ⚠️ Проверить организатора.",
+    url: "", igHint: "23 ноя, 03:34 (#388365)"
+  },
+  {
+    id: "n23", tab: "nodate", dateLabel: "На 2027 год", hot: false, verified: false, free: true, tags: ["all-media"], seaFit: false,
+    title: "COLD GALERIA — Open Call 2027", city: "Сан-Паулу, Бразилия", format: "Независимая культура",
+    reqs: ["photos_hr", "cv"],
+    conditions: "Заявки через DM. ⚠️ Мало публичной инфы.",
+    url: "", igHint: "23 ноя, 02:30 (#388339)"
+  },
+  {
+    id: "n24", tab: "nodate", dateLabel: "Постоянный набор", hot: false, verified: false, free: false, tags: ["all-media"], seaFit: false,
+    title: "Best Art Gallery (пейзажи / абстракция / mixed media)", city: "Онлайн (Instagram + сайт)", format: "По категориям",
+    reqs: ["photos_hr", "entry_fee"],
+    conditions: "⚠️ Шаблонное название, проверять условия перед оплатой.",
+    url: "", igHint: "23 ноя, 00:35–01:39 МЕ (#388341..#388368)"
+  },
+  // === НОВАЯ ПАЧКА ОТ 25 НОЯ 2026 (БЕЗ ТОЧНОГО ДЕДЛАЙНА) ===
+  {
+    id: "n25", tab: "nodate", dateLabel: "🔥 ПОСЛЕДНИЕ ДНИ (23–30 июн 2027)", hot: true, verified: true, free: true, tags: ["residency", "all-media"],
+    seaFit: true, seaReason: "🌊 ОХРЕНЕТЬ: Резиденция на ГАЛАПАГОСАХ для женщин-художниц (3 стипендии)! Под морскую серию — мечта!",
+    title: "Арт-резиденция на Галапагосах (3 стипендии)", city: "Галапагосские острова, Эквадор", format: "Женщины-художницы всех дисциплин",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "🔥 Последние дни подачи! Программа 23–30 июня 2027, предусмотрено 3 стипендии.",
+    url: "", igHint: "23 ноя, 23:25 МЕ (#388533)"
+  },
+  {
+    id: "n26", tab: "nodate", dateLabel: "Приём открыт (20 дней)", hot: false, verified: true, free: true, tags: ["residency", "all-media"],
+    seaFit: true, seaReason: "🌊 Греция, остров Тинос в Эгейском море — 12 художников работают в 12 голубятнях! Идеально под морскую серию!",
+    title: "Арт-резиденция на острове Тинос (Греция)", city: "Остров Тинос, Греция", format: "Резиденция (12 художников, 20 дней)",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Подтверждённая международная резиденция в голубятнях острова Тинос.",
+    url: "", igHint: "25 ноя, 12:24 МЕ (#388890)"
+  },
+  {
+    id: "n27", tab: "nodate", dateLabel: "🔥 Сжатые сроки (на 2027)", hot: true, verified: true, free: true, tags: ["residency", "all-media"], seaFit: false,
+    title: "Taichung Art Museum — Artist-in-Residence 2027", city: "Тайчжун, Тайвань", format: "Художники с опытом публичных выступлений",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Грант, перелёт, студия и поддержка! Сжатые сроки — проверь срочно.",
+    url: "", igHint: "23 ноя, 15:34 МЕ (#388457)"
+  },
+  {
+    id: "n28", tab: "nodate", dateLabel: "Весна 2027 (6 недель)", hot: false, verified: true, free: true, tags: ["residency", "all-media"], seaFit: false,
+    title: "AriZona Artist Residency Spring 2027", city: "Нью-Йорк, США", format: "Резиденция (6 недель)",
+    reqs: ["photos_hr", "pdf_portfolio", "cv", "proposal"],
+    conditions: "Жильё, стипендия, студийное пространство и выставка в Нью-Йорке!",
+    url: "", igHint: "24 ноя, 10:34 МЕ (#388574)"
+  },
+  {
+    id: "n29", tab: "nodate", dateLabel: "Открыт набор (грант $5 000)", hot: false, verified: true, free: true, tags: ["all-media"], seaFit: false,
+    title: "Cherry Creek Arts Festival ($5 000 грант)", city: "Денвер, США", format: "Начинающие художники + наставничество",
+    reqs: ["photos_hr", "cv", "statement"],
+    conditions: "5 художников получат стипендию $5 000 и наставничество.",
+    url: "", igHint: "23 ноя, 23:29 МЕ (#388537)"
+  },
+  {
+    id: "n30", tab: "nodate", dateLabel: "Выставка: 15 дек – 15 янв", hot: true, verified: true, free: true, tags: ["all-media"], seaFit: false,
+    title: "Выставка абстракционистов «Что я вижу» («Дробь 8»)", city: "Россия (пространство «Дробь 8»)", format: "Абстракция, полуабстракция, скульптура, инсталляции",
+    reqs: ["photos_hr", "statement"],
+    conditions: "Выставка стартует 15 декабря — проверь дедлайн срочно!",
+    url: "", igHint: "24 ноя, 10:25 МЕ (#388571)"
+  },
+  {
+    id: "n31", tab: "nodate", dateLabel: "Выставка: 18–20 дек 2026", hot: true, verified: true, free: true, tags: ["all-media"], seaFit: false,
+    title: "Галерея FSU — «Место для другого» + FSU Plus 2027", city: "Белград, Сербия", format: "Групповая выставка (дек) + цифровое/новые медиа (2027)",
+    reqs: ["photos_hr", "cv", "statement"],
+    conditions: "Два конкурса от Галереи FSU в Белграде (рядом с тобой!). Сайт: fsu.edu.rs.",
+    url: "https://fsu.edu.rs", urlLabel: "fsu.edu.rs", igHint: "23 ноя, 13:04 и 24 ноя, 16:11 МЕ (#388411, #388701)"
+  },
+  {
+    id: "n32", tab: "nodate", dateLabel: "Выставка: 1–31 мар 2027", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "Dacia Gallery — конкурс для женщин-художниц", city: "Нью-Йорк, США", format: "Женщины-художницы",
+    reqs: ["photos_hr", "cv", "statement", "entry_fee"],
+    conditions: "Выставка весь март 2027. Подача на daciagallery.com.",
+    url: "https://daciagallery.com", urlLabel: "daciagallery.com", igHint: "24 ноя, 09:49 МЕ (#388561)"
+  },
+  {
+    id: "n33", tab: "nodate", dateLabel: "Выставка: 22–25 апр 2027", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "The Other Art Fair Brooklyn 2027", city: "Бруклин, Нью-Йорк", format: "Независимые художники (ярмарка)",
+    reqs: ["photos_hr", "cv", "statement", "entry_fee"],
+    conditions: "Крупная ярмарка независимых художников. Участие платное.",
+    url: "", igHint: "25 ноя, 00:31 МЕ (#388840)"
+  },
+  {
+    id: "n34", tab: "nodate", dateLabel: "Выставка: 10–13 июн 2027", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "World Art Dubai 2027", city: "Дубай, ОАЭ", format: "Крупная международная арт-ярмарка",
+    reqs: ["photos_hr", "cv", "entry_fee"],
+    conditions: "Ведущая ярмарка региона (платное участие).",
+    url: "", igHint: "24 ноя, 09:49 МЕ (#388560)"
+  },
+  {
+    id: "n35", tab: "nodate", dateLabel: "Ярмарка: 17–19 сен 2027", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: true, seaReason: "Монако (Лазурный берег!) — морские скульптурные объекты на ярмарке для коллекционеров заходят идеально.",
+    title: "Exhibit in Monaco (World of Crete)", city: "Монако", format: "Арт-ярмарка для коллекционеров",
+    reqs: ["photos_hr", "cv", "entry_fee"],
+    conditions: "Заявки по email (см. в исходном посте).",
+    url: "", igHint: "25 ноя, 12:24 МЕ (#388889)"
+  },
+  {
+    id: "n36", tab: "nodate", dateLabel: "Выставки: фев–мар 2027", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "The Holy Art Gallery — Лондон (5–8 фев) и Нью-Йорк (27 фев–2 мар)", city: "Лондон / Нью-Йорк", format: "Все виды искусства, свободная тема",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Обязательный выставочный сбор после отбора (уточнять отзывы по площадке).",
+    url: "", igHint: "23 ноя, 13:01 и 13:29 МЕ (#388408, #388419)"
+  },
+  {
+    id: "n37", tab: "nodate", dateLabel: "Постоянный набор", hot: false, verified: true, free: true, tags: ["all-media"], seaFit: false,
+    title: "Southwest Gallery — поиск новых художников", city: "Даллас, США", format: "Живопись (масло/акрил) и другие техники",
+    reqs: ["photos_hr", "cv"],
+    conditions: "⚠️ В посте была опечатка в почте — правильный email: sales@swgallery.com.",
+    url: "mailto:sales@swgallery.com", urlLabel: "sales@swgallery.com", igHint: "24 ноя, 10:24 МЕ (#388569)"
+  },
+  {
+    id: "n38", tab: "nodate", dateLabel: "Открыт (Балканы, 15–30 лет)", hot: false, verified: true, free: true, tags: ["all-media"], seaFit: false,
+    title: "Конкурс «BALKAN GIRL» (Белград)", city: "Белград, Сербия", format: "Иллюстрация, графика, рисунки, коллажи (возраст 15–30)",
+    reqs: ["photos_hr", "cv"],
+    conditions: "Выставка в Белграде + денежный приз (только для художниц с Балкан 15–30 лет).",
+    url: "", igHint: "25 ноя, 12:26 МЕ (#388891)"
+  },
+  {
+    id: "n39", tab: "nodate", dateLabel: "Платные резиденции (2027)", hot: false, verified: true, free: false, tags: ["residency", "all-media"], seaFit: false,
+    title: "Платные резиденции: Салоники (от €1000/мес) и Сеул", city: "Салоники (Греция) / Сеул (Корея)", format: "Студия, кураторы, выставка",
+    reqs: ["photos_hr", "cv", "entry_fee"],
+    conditions: "Обе программы реальные, но за счёт художника (самофинансирование).",
+    url: "", igHint: "24 ноя, 10:14 и 10:22 МЕ (#388563, #388567)"
+  },
+  {
+    id: "n40", tab: "nodate", dateLabel: "Проверить (2027)", hot: false, verified: false, free: true, tags: ["all-media"], seaFit: false,
+    title: "Прочие новые (PHARM Корея 1 млн вон, Château de Blet Франция, Warm Cookies, Буэнос-Айрес, Taiwan Hotel Fair)", city: "Корея / Франция / США / Аргентина / Тайвань", format: "Разные форматы",
+    reqs: ["photos_hr", "cv"],
+    conditions: "⚠️ Требуют прямой проверки условий в исходных постах (см. время в директе).",
+    url: "", igHint: "23–24 ноя (#388417, #388420, #388568, #388589, #388603)"
+  },
+  // === НОВАЯ ПАЧКА ОТ 27 НОЯ 2026 (БЕЗ ТОЧНОГО ДЕДЛАЙНА) ===
+  {
+    id: "n41", tab: "nodate", dateLabel: "Открыт (онлайн)", hot: false, verified: true, free: true, tags: ["all-media"],
+    seaFit: true, seaReason: "Онлайн-интервью для художников со всего мира — отличный повод рассказать про смолу, эмоции в моменте и Морскую серию!",
+    title: "No.35 Gallery — «Artist Interview Series 6»", city: "Онлайн (международный)", format: "Интервью о творчестве, процессе и взглядах",
+    reqs: ["photos_hr", "statement", "cv"],
+    conditions: "Подтверждённая возможность получить публикацию-интервью на международную аудиторию.",
+    url: "", igHint: "27 ноя, 08:53 МЕ (#389186)"
+  },
+  {
+    id: "n42", tab: "nodate", dateLabel: "Выставка: сен 2027", hot: false, verified: false, free: false, tags: ["all-media"], seaFit: false,
+    title: "Velvet La Vamp Studios — Групповая выставка (сен 2027)", city: "США (Velvet La Vamp Studios)", format: "Любая тема, 1 работа",
+    reqs: ["photos_hr", "entry_fee"],
+    conditions: "Взнос $10, художникам 100% от продаж. ⚠️ Уточнить официальные условия.",
+    url: "", igHint: "27 ноя, 12:40 МЕ (#389231)"
+  },
+  {
+    id: "n43", tab: "nodate", dateLabel: "Открыт", hot: false, verified: true, free: true, tags: ["all-media"], seaFit: false,
+    title: "Фестиваль Sonic Springs — Инсталляции и воркшопы", city: "Фестиваль Sonic Springs", format: "Художники, арт-инсталляции, ведущие воркшопов",
+    reqs: ["photos_hr", "proposal"],
+    conditions: "Подача по ссылке в профиле фестиваля.",
+    url: "", igHint: "25 ноя, 14:18 МЕ (#388955)"
+  },
+  {
+    id: "n44", tab: "nodate", dateLabel: "Открыт", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "Выставка для художников и фотографов в Вене", city: "Вена, Австрия", format: "Художники и фотографы",
+    reqs: ["photos_hr", "statement", "entry_fee"],
+    conditions: "Подача бесплатная, оплата за участие в случае отбора. Ссылка в био исходного поста.",
+    url: "", igHint: "25 ноя, 17:58 МЕ (#388971)"
+  },
+  {
+    id: "n45", tab: "nodate", dateLabel: "Встреча: 2 дек 2026", hot: false, verified: true, free: true, tags: ["all-media"], seaFit: false,
+    title: "ART BASIL — Бесплатная выставка-встреча", city: "Aguacate Garden of Love (локально)", format: "Для местных художников (бесплатно)",
+    reqs: ["photos_hr"],
+    conditions: "Живая музыка, свободный вход и показ работ 2 декабря (локальное событие).",
+    url: "", igHint: "26 ноя, 07:44 МЕ (#389057)"
+  },
+  {
+    id: "n46", tab: "nodate", dateLabel: "Последняя неделя (UK)", hot: false, verified: true, free: true, tags: ["residency", "all-media"], seaFit: false,
+    title: "Porthmeor Studios — «Двое Вместе» 2027", city: "Корнуолл, Великобритания", format: "Резиденция (только для художников Девона/Корнуолла)",
+    reqs: ["photos_hr", "cv", "proposal"],
+    conditions: "Месячная совместная резиденция с британским художником (локальный ценз UK).",
+    url: "", igHint: "26 ноя, 18:26 МЕ (#389096)"
+  },
+  {
+    id: "n47", tab: "nodate", dateLabel: "Открыт", hot: false, verified: true, free: false, tags: ["all-media"], seaFit: false,
+    title: "5 Points Gallery — Поиск художника-члена", city: "Дарем, США", format: "Членство в галерее",
+    reqs: ["photos_hr", "cv", "entry_fee"],
+    conditions: "Локальное членство в галерее в центре Дарема.",
+    url: "", igHint: "26 ноя, 22:05 МЕ (#389112)"
+  },
+  {
+    id: "n48", tab: "nodate", dateLabel: "Открыт", hot: false, verified: true, free: true, tags: ["all-media"], seaFit: false,
+    title: "Набор художников: выставка, перформансы, инсталляции", city: "Уточнить в посте", format: "Живые перформансы, выставки, инсталляции",
+    reqs: ["photos_hr", "proposal"],
+    conditions: "Подача по ссылке в био исходного поста.",
+    url: "", igHint: "26 ноя, 08:23 МЕ (#389061)"
+  }
+];
+
+DEADLINES.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+const ALL_ITEMS = [...DEADLINES, ...NODATE];
+const STATE_KEY = "opencalls_hub_state_v3";
+const defaultInv = Object.fromEntries(INVENTORY_ITEMS.map(x => [x.id, x.defaultHave]));
+let state = JSON.parse(localStorage.getItem(STATE_KEY) || "null") || { favs: {}, status: {}, inv: defaultInv };
+if (!state.inv) state.inv = { ...defaultInv };
+
+let currentTab = "deadlines";
+let currentView = "table";
+let currentFilter = "all";
+let searchQuery = "";
+
+function saveState() {
+  localStorage.setItem(STATE_KEY, JSON.stringify(state));
+}
+
+function getMissing(item) {
+  return (item.reqs || []).filter(r => !state.inv[r]);
+}
+
+function daysLeftText(dateStr) {
+  if (!dateStr) return "";
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = new Date(dateStr + "T00:00:00");
+  const diff = Math.round((target - today) / 86400000);
+  if (diff < 0) return "просрочен";
+  if (diff === 0) return "сегодня!";
+  if (diff === 1) return "завтра!";
+  return `через ${diff} дн.`;
+}
+
+function renderInventory() {
+  const grid = document.getElementById("inventoryGrid");
+  const haveCount = INVENTORY_ITEMS.filter(x => state.inv[x.id]).length;
+  document.getElementById("invCounter").textContent = `Готово: ${haveCount} из ${INVENTORY_ITEMS.length}`;
+  grid.innerHTML = INVENTORY_ITEMS.map(item => {
+    const checked = !!state.inv[item.id];
+    return `
+      <label class="inv-pill ${checked ? "checked" : ""}">
+        <input type="checkbox" data-inv="${item.id}" ${checked ? "checked" : ""}>
+        ${item.label}
+      </label>
+    `;
+  }).join("");
+}
+
+function getParticipationMode(item) {
+  const txt = `${item.title} ${item.city} ${item.format} ${item.conditions}`.toLowerCase();
+  // Explicit residency / forum / market requiring personal presence
+  if (item.tags.includes("residency") || /резиденц|форум|баской маркет|арт-маркет|art basil|park 2027|голубятн|галапагос|sonic springs/.test(txt)) {
+    return { key: "inperson", badge: "✈️ Лично (поездка)", cls: "hot", note: "Резиденция / маркет: ехать самой (подаваться можно на несколько сразу)" };
+  }
+  // Hybrid (digital or physical option)
+  if (/arrival gallery|huge gallery|физический или цифровой|физ\. или диджитал|без присутствия/.test(txt)) {
+    return { key: "hybrid", badge: "🌐📦 Гибрид", cls: "free", note: "Можно выбрать цифровой показ (не слать работу) или отправку" };
+  }
+  // Pure online / print / magazine / book / grant
+  if (/онлайн|виртуальн|3d-галерея|журнал|книга|коллективная книга|magazine|book|интервью|портфолио-ревью|плакат|100 dreams|artankara|ocean culture life|сила символа|teravarna|domio|обложк|дизайн футболки|best art gallery|all woman|выставка.*онлайн/.test(txt)) {
+    return { key: "online", badge: "🌐 Онлайн / Печать", cls: "free", note: "Никуда ехать и слать не надо — подавайся смело хоть везде" };
+  }
+  // Physical artwork shipping (no need to attend in person)
+  return { key: "ship", badge: "📦 Отправка работы", cls: "ok", note: "Ехать не нужно; физическую работу отправляешь только если отберут" };
+}
+
+function getScore(item) {
+  const txt = `${item.title} ${item.city} ${item.format} ${item.conditions}`.toLowerCase();
+  const reqs = item.reqs || [];
+  // Hard mismatches -> SKIP
+  if (reqs.includes("photo_medium") || reqs.includes("printmaking")) {
+    return { tier: "SKIP", badge: "🚫 Мис-метч", cls: "warn", why: "Другой медиум (фото/графика)" };
+  }
+  if (/британской колумбии|огдена|девона|корнуолла|студентов.*uu|только для дуэтов|дуэтов художников|только.*ual|вне ual|aizakhan|алматы|балканы.*15–30/.test(txt)) {
+    return { tier: "SKIP", badge: "🚫 Не подходишь", cls: "warn", why: "Локальный/статусный ценз" };
+  }
+  if (reqs.includes("large_format")) {
+    return { tier: "C", badge: "🥉 C · Размер", cls: "warn", why: "Нужен крупный формат от 120–150 см" };
+  }
+  if (!item.verified && !/котор/.test(txt)) {
+    return { tier: "C", badge: "🥉 C · Проверить", cls: "warn", why: "Неподтверждённый источник" };
+  }
+  // Top A: Free + Balkans/EU/Online/Big Grant/SeaFit + minimal missing
+  const isBalkans = /черногор|котор|никшич|серб|белград|апатин|самош|словен|блед|хорват|загреб/.test(txt);
+  const isBigPrize = /mamidakis|ocean culture|ehin|bienalsur|jackson|kunstmatrix|frozen perspectives|chateau d'orquevaux|wurlitzer|aquaria|crete|крит/.test(txt);
+  const missing = getMissing(item).filter(r => r !== "entry_fee");
+
+  if ((item.free && (isBalkans || isBigPrize || item.seaFit)) || (item.free && missing.length === 0)) {
+    return { tier: "A", badge: "🥇 Топ (A)", cls: "free", why: "Бесплатно + сильное совпадение" };
+  }
+  if (!item.free && /jackson|bba artist/.test(txt)) {
+    return { tier: "A", badge: "🥇 Топ (A)", cls: "free", why: "Престижная премия, оправданный взнос" };
+  }
+  if (item.free) {
+    return { tier: "B", badge: "🥈 Хорошо (B)", cls: "ok", why: "Бесплатно, но нужны доп. материалы/время" };
+  }
+  return { tier: "C", badge: "🥉 Платно (C)", cls: "warn", why: "Платный вход — только если реально хочется" };
+}
+
+function getActiveList() {
+  let list = [];
+  if (currentTab === "deadlines") list = DEADLINES;
+  else if (currentTab === "nodate") list = NODATE;
+  else if (currentTab === "sea") list = ALL_ITEMS.filter(i => i.seaFit);
+
+  return list.filter(item => {
+    const missing = getMissing(item);
+    const mode = getParticipationMode(item);
+    const sc = getScore(item);
+    if (currentFilter === "tierA" && sc.tier !== "A") return false;
+    if (currentFilter === "online" && mode.key !== "online" && mode.key !== "hybrid") return false;
+    if (currentFilter === "ship" && mode.key !== "ship") return false;
+    if (currentFilter === "inperson" && mode.key !== "inperson") return false;
+    if (currentFilter === "hot" && !item.hot) return false;
+    if (currentFilter === "free" && !item.free) return false;
+    if (currentFilter === "easy" && missing.length > 2) return false;
+    if (currentFilter === "residency" && !item.tags.includes("residency")) return false;
+    if (currentFilter === "photo" && !item.tags.includes("photo")) return false;
+    if (currentFilter === "fav" && !state.favs[item.id]) return false;
+
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const missingText = missing.map(id => INV_MAP[id]?.label || id).join(" ");
+      const hay = `${item.title} ${item.city} ${item.format} ${item.conditions} ${item.dateLabel} ${missingText} ${item.seaReason || ""} ${mode.badge}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderMissingHtml(item) {
+  const missing = getMissing(item);
+  if (missing.length === 0) {
+    return '<span class="ready-badge">✅ Всё готово к подаче!</span>';
+  }
+  return missing.map(id => {
+    const info = INV_MAP[id];
+    const cls = info?.isMedium ? "missing-tag medium-warn" : "missing-tag";
+    return `<span class="${cls}">✕ ${info ? info.label : id}</span>`;
+  }).join("");
+}
+
+function renderReqsHtml(item) {
+  return `<div class="req-tags">${(item.reqs || []).map(id => {
+    const have = !!state.inv[id];
+    const label = INV_MAP[id]?.label || id;
+    return `<span class="req-tag ${have ? "have" : ""}">${have ? "✓ " : ""}${label}</span>`;
+  }).join("")}</div>`;
+}
+
+function renderTable(list) {
+  if (!list.length) {
+    return '<div class="empty-state">По этим фильтрам ничего не нашлось — попробуй сбросить поиск или выбрать «Все».</div>';
+  }
+  const rows = list.map(item => {
+    const isFav = !!state.favs[item.id];
+    const st = state.status[item.id] || "";
+    const left = item.date ? daysLeftText(item.date) : "";
+    const mode = getParticipationMode(item);
+    const sc = getScore(item);
+    return `
+      <tr class="${item.hot ? "is-hot" : ""} ${st === "done" || st === "skip" ? "is-done" : ""}">
+        <td style="width:145px;">
+          <span class="badge ${item.hot ? "hot" : "ok"}">${item.hot ? "🔥 " : "📅 "}${item.dateLabel}</span>
+          ${left ? `<div class="event-sub">${left}</div>` : ""}
+          <div style="margin-top:4px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;">
+            <span class="badge ${sc.cls}" title="${sc.why}">${sc.badge}</span>
+            ${item.free ? '<span class="badge free">💸 Бесплатно</span>' : '<span class="badge warn">💳 Платно</span>'}
+          </div>
+        </td>
+        <td style="min-width:210px;">
+          <div class="event-title">${item.title}</div>
+          <div class="event-sub">📍 ${item.city}</div>
+          <div class="event-sub">🎨 ${item.format}</div>
+          ${item.seaReason ? `<div class="sea-note">🌊 ${item.seaReason}</div>` : ""}
+        </td>
+        <td style="width:165px;">
+          <span class="badge ${mode.cls}">${mode.badge}</span>
+          <div class="event-sub" style="margin-top:4px;font-size:11.5px;">${mode.note}</div>
+        </td>
+        <td style="min-width:220px;">
+          ${renderReqsHtml(item)}
+          <div class="event-sub">${item.conditions}</div>
+        </td>
+        <td class="col-missing-cell">
+          ${renderMissingHtml(item)}
+        </td>
+        <td>
+          <div class="actions-col">
+            ${item.url ? `<a class="btn primary" href="${item.url}" target="_blank" rel="noopener">${item.urlLabel || "Открыть сайт"} ↗</a>` : ""}
+            ${item.gcal ? `<a class="btn" href="${item.gcal}" target="_blank" rel="noopener">В календаре</a>` : ""}
+            <div class="row-tools">
+              <button class="fav-btn ${isFav ? "active" : ""}" data-fav="${item.id}" title="В избранное">${isFav ? "★" : "☆"}</button>
+              <select class="status-select" data-status="${item.id}">
+                <option value="" ${st === "" ? "selected" : ""}>Статус...</option>
+                <option value="todo" ${st === "todo" ? "selected" : ""}>📝 Готовлю</option>
+                <option value="done" ${st === "done" ? "selected" : ""}>✅ Подалась</option>
+                <option value="skip" ${st === "skip" ? "selected" : ""}>🚫 Мимо</option>
+              </select>
+            </div>
+            <div class="ig-mini">💬 @rabbit: ${item.igHint}</div>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Дедлайн</th>
+            <th>Мероприятие и город</th>
+            <th>Формат участия</th>
+            <th>Условия / что нужно</th>
+            <th class="col-missing">❗ Чего не хватает у меня</th>
+            <th>Подача и статус</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderCards(list) {
+  if (!list.length) {
+    return '<div class="empty-state">По этим фильтрам ничего не нашлось — попробуй сбросить поиск или выбрать «Все».</div>';
+  }
+  return `<div class="grid">${list.map(item => {
+    const isFav = !!state.favs[item.id];
+    const st = state.status[item.id] || "";
+    const left = item.date ? daysLeftText(item.date) : "";
+    const mode = getParticipationMode(item);
+    return `
+      <article class="card ${item.hot ? "is-hot" : ""} ${st === "done" || st === "skip" ? "is-done" : ""}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div>
+            <span class="badge ${item.hot ? "hot" : "ok"}">${item.hot ? "🔥 " : "📅 "}${item.dateLabel}${left ? " · " + left : ""}</span>
+            ${item.free ? '<span class="badge free">💸 Бесплатно</span>' : '<span class="badge warn">💳 Платно</span>'}
+            <span class="badge ${mode.cls}">${mode.badge}</span>
+          </div>
+          <button class="fav-btn ${isFav ? "active" : ""}" data-fav="${item.id}">${isFav ? "★" : "☆"}</button>
+        </div>
+        <div class="event-title" style="font-size:16px;">${item.title}</div>
+        <div class="event-sub">📍 ${item.city} · 🎨 ${item.format}</div>
+        ${item.seaReason ? `<div class="sea-note">🌊 ${item.seaReason}</div>` : ""}
+        <div class="event-sub">${item.conditions}</div>
+        <div class="card-missing-box">
+          <div class="label">❗ Чего не хватает у меня</div>
+          ${renderMissingHtml(item)}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px solid #F0ECE5;">
+          ${item.url ? `<a class="btn primary" href="${item.url}" target="_blank" rel="noopener">${item.urlLabel || "Подать"} ↗</a>` : ""}
+          ${item.gcal ? `<a class="btn" href="${item.gcal}" target="_blank" rel="noopener">В календаре</a>` : ""}
+          <select class="status-select" data-status="${item.id}">
+            <option value="" ${st === "" ? "selected" : ""}>Статус...</option>
+            <option value="todo" ${st === "todo" ? "selected" : ""}>📝 Готовлю</option>
+            <option value="done" ${st === "done" ? "selected" : ""}>✅ Подалась</option>
+            <option value="skip" ${st === "skip" ? "selected" : ""}>🚫 Мимо</option>
+          </select>
+        </div>
+        <div class="ig-mini">💬 Директ @rabbit.8220594: ${item.igHint}</div>
+      </article>
+    `;
+  }).join("")}</div>`;
+}
+
+function render() {
+  renderInventory();
+  const seaTotal = ALL_ITEMS.filter(i => i.seaFit).length;
+  const hotTotal = DEADLINES.filter(i => i.hot).length;
+  document.getElementById("seaCount").textContent = seaTotal;
+  document.getElementById("deadCount").textContent = DEADLINES.length;
+  document.getElementById("nodateCount").textContent = NODATE.length;
+  document.getElementById("seaStat").textContent = seaTotal;
+  document.getElementById("hotStat").textContent = hotTotal;
+  document.getElementById("deadStat").textContent = DEADLINES.length;
+
+  const isRes = currentTab === "resources";
+  document.getElementById("tab-resources").classList.toggle("hidden", !isRes);
+  document.getElementById("filterBar").classList.toggle("hidden", isRes);
+  document.getElementById("listContainer").classList.toggle("hidden", isRes);
+  document.getElementById("viewToggle").classList.toggle("hidden", isRes);
+  document.getElementById("seaBanner").classList.toggle("hidden", currentTab !== "sea");
+
+  if (!isRes) {
+    const list = getActiveList();
+    document.getElementById("listContainer").innerHTML =
+      currentView === "table" ? renderTable(list) : renderCards(list);
+  }
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentTab = btn.dataset.tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+    render();
+  });
+});
+
+document.querySelectorAll(".view-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentView = btn.dataset.view;
+    document.querySelectorAll(".view-btn").forEach(b => b.classList.toggle("active", b === btn));
+    render();
+  });
+});
+
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    currentFilter = chip.dataset.filter;
+    document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+    render();
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  searchQuery = e.target.value.trim();
+  render();
+});
+
+document.addEventListener("change", e => {
+  const inv = e.target.closest("[data-inv]");
+  if (inv) {
+    state.inv[inv.dataset.inv] = inv.checked;
+    saveState();
+    render();
+    return;
+  }
+  const sel = e.target.closest("[data-status]");
+  if (sel) {
+    state.status[sel.dataset.status] = sel.value;
+    saveState();
+    render();
+  }
+});
+
+document.addEventListener("click", e => {
+  const favBtn = e.target.closest("[data-fav]");
+  if (favBtn) {
+    const id = favBtn.dataset.fav;
+    state.favs[id] = !state.favs[id];
+    saveState();
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
